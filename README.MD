@@ -1,147 +1,230 @@
+<div align="center">
+<img src="docs/readme/banner.svg" alt="DRAISABEL — Sitio público y panel para pacientes, tratamientos, citas, sesiones y cotizaciones" width="100%">
+<br/>
 
-# Centro Estético - Sistema de Gestión
+**Sistema de gestión y sitio público para un centro estético: pacientes, tratamientos, citas, sesiones con fotos y cotizaciones con PDF.**
 
-Este proyecto es una plataforma moderna para administrar un centro estético. Incluye gestión de usuarios por roles (administrador y cliente), autenticación, dashboard dinámico con Tailwind, integración con Laravel + React (Inertia), y entorno completo en Docker.
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=111)
+![Estado](https://img.shields.io/badge/estado-demo_funcional-6E5147?style=for-the-badge)
+![Licencia](https://img.shields.io/badge/licencia-no_especificada-6B7280?style=for-the-badge)
+<br/>
+![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)
+![Inertia](https://img.shields.io/badge/Inertia-2-9553E9?style=flat-square)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+![PHPUnit](https://img.shields.io/badge/PHPUnit-11-3D6E9E?style=flat-square)
+</div>
 
----
+<img src="docs/readme/divider.svg" alt="" width="100%">
 
-## 🚀 Tecnologías utilizadas
+## 📑 Contenido
 
-- Laravel 12
-- Inertia.js + React
-- Tailwind CSS
-- Docker + Docker Compose
-- PostgreSQL
-- Mailhog (entorno local)
-- Chart.js
+- [El problema](#-el-problema)
+- [La solución](#-la-solución)
+- [Funcionalidades](#-funcionalidades)
+- [Arquitectura](#️-arquitectura)
+- [Flujos de trabajo](#-flujos-de-trabajo)
+- [Modelo de datos](#️-modelo-de-datos)
+- [Criterios y decisiones](#-criterios-y-decisiones)
+- [Stack](#-stack)
+- [Estructura del repo](#️-estructura-del-repo)
+- [Puesta en marcha](#-puesta-en-marcha)
+- [Pruebas y calidad](#-pruebas-y-calidad)
+- [Despliegue](#-despliegue)
+- [Estado y pendientes](#-estado-y-pendientes)
+- [Licencia y autoría](#-licencia-y-autoría)
 
----
+<img src="docs/readme/divider.svg" alt="" width="100%">
 
-## 📦 Instalación (modo desarrollo)
+## 🧩 El problema
 
-1. Clona el repositorio:
+Un centro estético lleva a la vez sus pacientes, sus tratamientos, la agenda, el seguimiento de cada sesión (con fotos de antes y después) y los presupuestos. Cuando esa información vive en cuadernos, agendas y mensajes separados, es difícil saber qué se hizo, qué quedó agendado y cuánto corresponde cobrar.
 
-```bash
-git clone https://github.com/usuario/centro-estetico.git
-cd centro-estetico
+## 💡 La solución
+
+DRAISABEL es un sistema con un sitio público informativo (con contacto por WhatsApp) y un panel interno que concentra la operación: pacientes, tratamientos, citas en calendario, sesiones con imágenes y cotizaciones calculadas en el servidor y enviadas en PDF por correo.
+
+Roles que usa el sistema:
+
+- **Visitante**: consulta el sitio informativo y contacta por WhatsApp.
+- **Admin**: administra pacientes, tratamientos, citas, sesiones y cotizaciones.
+- **Cliente**: rol con acceso a su propio panel.
+
+## ✨ Funcionalidades
+
+**Sitio público**
+- Presentación del centro con llamadas de contacto por WhatsApp.
+
+**Cuentas**
+- Registro, inicio y cierre de sesión, recuperación y confirmación de contraseña, y verificación de correo.
+- Perfil de usuario y roles `admin` y `cliente`.
+
+**Operación (panel)**
+- Tratamientos y pacientes.
+- Citas, con registro, consulta, eliminación y vista de calendario.
+- Sesiones de tratamiento con carga de imágenes de antes y después (JPG, JPEG o PNG, hasta 2 MB).
+- Cotizaciones con tratamientos, cantidades y subtotales; el total se calcula en el servidor.
+- PDF de la cotización, adjunto a un correo enviado por el mailer de Laravel.
+
+## 🏗️ Arquitectura
+
+<p align="center">
+  <img src="docs/readme/flujo.svg" alt="Del paciente a la cotización: paciente, cita, sesión, cotización y correo" width="100%">
+</p>
+
+Monolito Laravel en MVC: rutas web, controladores, validación, autenticación, persistencia y correo. Inertia conecta los controladores con páginas React. No hay API REST propia.
+
+```mermaid
+flowchart TB
+    NV(["Navegador"]) --> NG["Nginx"]
+    NG --> LV["Laravel 12<br/>rutas · controladores · Eloquent"]
+    LV --> IN["Inertia<br/>páginas React"]
+    IN --> VT["Vite<br/>React 18 · Tailwind"]
+    LV --> PG[("PostgreSQL 16")]
+    LV --> PDF["DomPDF<br/>cotizaciones"]
+    PDF --> ML["Mailable<br/>CotizacionMail"]
+    ML --> MH["MailHog en desarrollo<br/>o SMTP configurado"]
+    LV --> ST["Disco público<br/>imágenes de sesiones"]
 ```
 
-2. Levanta los servicios base con Docker:
+Docker Compose separa `app` (PHP-FPM), `vite`, `nginx`, `db` (PostgreSQL 16) y `mailhog`. Hay perfiles opcionales de Cloudflare Tunnel. No hay workers de cola en ejecución ni multi-tenancy.
 
-```bash
-docker compose up -d --build
+## 🔄 Flujos de trabajo
+
+**Cotización con PDF y correo**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant AD as Admin
+    participant L as Laravel
+    participant DB as PostgreSQL
+    participant P as DomPDF
+    participant M as Correo
+    AD->>L: Crea cotización con tratamientos y cantidades
+    L->>L: Calcula subtotales y total
+    L->>DB: Guarda Cotizacion y CotizacionTratamiento
+    L->>P: Renderiza la vista a PDF
+    L->>M: CotizacionMail con el PDF adjunto
+    M-->>AD: Envío registrado
 ```
 
-3. Entra al contenedor `app`:
+**Registro de una sesión con fotos**
 
-```bash
-docker exec -it centro_estetico_app bash
+```mermaid
+sequenceDiagram
+    autonumber
+    participant AD as Admin
+    participant L as Laravel
+    participant DB as PostgreSQL
+    AD->>L: Registra sesión del tratamiento de la cita
+    L->>L: Valida tipo (JPG, JPEG, PNG) y tamaño (2 MB)
+    L->>DB: Guarda la sesión y las rutas de imágenes
+    L-->>AD: Sesión visible en la ficha del paciente
 ```
 
-4. Ejecuta las migraciones y seeders:
+## 🗃️ Modelo de datos
 
-```bash
-php artisan migrate --seed
+```mermaid
+erDiagram
+    USER ||--o| PACIENTE : asociado
+    PACIENTE ||--o{ CITA : agenda
+    PACIENTE ||--o{ SESION : registra
+    PACIENTE ||--o{ COTIZACION : recibe
+    TRATAMIENTO ||--o{ CITA : corresponde
+    TRATAMIENTO ||--o{ SESION : corresponde
+    COTIZACION ||--o{ COTIZACIONTRATAMIENTO : incluye
+    TRATAMIENTO ||--o{ COTIZACIONTRATAMIENTO : aparece_en
 ```
 
-Nota: el proyecto ya corre Vite dentro de Docker. No hace falta Node local.
+Las migraciones aplican claves foráneas y borrado en cascada. El correo de usuario es único. Precios y totales usan decimal `10,2`. La tabla `cotizacion_tratamiento` guarda `cantidad` y `subtotal`. No hay transacciones explícitas, auditoría de cambios ni aislamiento multi-tenant.
 
----
+## 🧭 Criterios y decisiones
 
-## ✅ Accesos de prueba
+| Decisión | Por qué |
+|---|---|
+| Total de la cotización calculado en el servidor | El precio final no depende de lo que envíe el navegador. |
+| Inertia con React en lugar de una API propia | El panel necesita interacción; la navegación sigue siendo de servidor y no hay dos bases de rutas. |
+| Código montado desde `src/` en Docker, dependencias en volúmenes | Los cambios locales aplican sin copias intermedias y sin sincronizar `vendor` ni `node_modules`. |
+| PostgreSQL 16 en Docker | Base relacional con claves foráneas y decimales precisos para precios. |
+| MailHog en desarrollo | Los correos de cotización se ven en local sin enviar nada a pacientes reales. |
+| Límite de 2 MB y tipos JPG/PNG en las imágenes de sesión | Acota el tamaño de los archivos guardados y evita formatos no previstos. |
 
-### Admin:
-- **Email**: draisabelpierola@admin.com
-- **Contraseña**: CARLU2025
+## 🧱 Stack
 
----
+| Capa | Tecnología | Versión (composer.json / package.json / Docker) |
+|---|---|---|
+| Backend | PHP · Laravel · Eloquent | PHP ^8.2 (imagen PHP 8.3-FPM) · Laravel ^12.0 |
+| Autenticación | Laravel Breeze · Sanctum | Breeze ^2.3 · Sanctum ^4.0 |
+| Puente Inertia | `inertiajs/inertia-laravel` · `@inertiajs/react` | ^2.0 · ^2 |
+| Frontend | React · Vite · Tailwind CSS | React ^18.2 · Vite ^6.2 · Tailwind ^3.4 |
+| Interfaz | FullCalendar · Chart.js · GSAP · Framer Motion · Lenis · Bootstrap 5 | según `package.json` |
+| PDF | `barryvdh/laravel-dompdf` | ^3.1 |
+| Base de datos | PostgreSQL 16 (Docker) · SQLite en memoria para pruebas | `postgres:16` |
+| Pruebas | PHPUnit | ^11 |
 
-## 🌐 Accede en el navegador
-
-- Backend: [http://localhost:8010](http://localhost:8010)
-- Frontend Vite: [http://localhost:5174](http://localhost:5174)
-- Mailhog: [http://localhost:8026](http://localhost:8026)
-
----
-
-## ☁️ Exponer con Cloudflare Tunnel
-
-Si quieres publicar el proyecto desde Docker usando Cloudflare:
-
-1. Crea un túnel en Cloudflare Zero Trust y copia el `TUNNEL_TOKEN`.
-2. Crea tu archivo de variables:
-
-```bash
-cp .env.docker.example .env.docker
-```
-
-3. Coloca el token en `.env.docker`:
-
-```bash
-CLOUDFLARED_TOKEN=tu_token_aqui
-```
-
-4. Levanta el proyecto con el perfil de Cloudflare:
-
-```bash
-docker compose --env-file .env.docker --profile cloudflare up -d --build
-```
-
-El contenedor `cloudflared` publicará el servicio `nginx` del proyecto. Internamente apunta al puerto `80` del servicio `nginx`, que es el que sirve la app Laravel en Docker.
-
-### Compartir sin token
-
-Si solo quieres compartir el proyecto rápido y sin configurar una cuenta o token dentro del contenedor, puedes usar un Quick Tunnel de Cloudflare:
-
-```bash
-docker compose --profile share up -d
-```
-
-Luego mira la URL pública en los logs:
-
-```bash
-docker logs -f centro_estetico_cloudflared_quick
-```
-
-Cloudflare imprimirá una URL parecida a:
+## 🗂️ Estructura del repo
 
 ```text
-https://algo-aleatorio.trycloudflare.com
+src/app/
+├── Http/Controllers/   pacientes, tratamientos, citas, sesiones, cotizaciones y perfil
+├── Http/Middleware/    control de acceso por rol (admin, cliente)
+├── Http/Requests/      validación de formularios
+├── Mail/               CotizacionMail y correo de prueba
+└── Models/             User, Paciente, Tratamiento, Cita, Sesion, Cotizacion
+src/resources/          páginas React, vistas Blade para PDF y correos
+src/routes/             web.php, auth.php, console.php
+src/database/           migraciones, factories y seeders
+src/tests/              Feature (autenticación, perfil) y Unit
+docker/                 app.Dockerfile, entrypoint y configuración de Nginx
+docker-compose.yml      servicios app, vite, nginx, db y mailhog
+docs/readme/            assets de este README (SVG)
 ```
 
-Notas:
+El código de Laravel vive en `src/`. La raíz del repositorio contiene la orquestación de Docker.
 
-- Esta URL es temporal.
-- Puede cambiar si reinicias el contenedor.
-- Sirve bien para demos y revisiones rápidas.
-- Si quieres un dominio fijo tuyo, ahí sí necesitas un túnel autenticado con Cloudflare.
+## 🚀 Puesta en marcha
 
-Cuando activas `share`, el proyecto compila assets estáticos y desactiva temporalmente el modo Vite HMR para que el enlace público no apunte a `localhost:5174`.
-
-Si luego quieres volver al modo de desarrollo con HMR local:
+Requisitos: **Docker** con Compose. El `.nvmrc` del repositorio indica Node 24.
 
 ```bash
-docker compose restart vite
+cp src/.env.example src/.env     # completar valores locales
+docker compose up -d --build
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate
 ```
 
----
+Servicios locales (puertos del `docker-compose.yml`): sitio por Nginx en `http://localhost:8011`, Vite en el puerto 5175 y MailHog para ver los correos. El entrypoint instala dependencias de Composer y npm en volúmenes cuando cambia el lockfile.
 
-## 🗂️ Estructura del proyecto
+Variables de entorno: definidas en `src/.env` (no versionado). Los valores reales no se documentan aquí; las credenciales de la base de desarrollo del compose son locales.
 
-- `src/` → Código fuente Laravel + React
-- `docker/` → Archivos de configuración (Dockerfile, nginx)
-- `database/seeders/` → Carga inicial con usuario admin
+## 🧪 Pruebas y calidad
 
----
+- PHPUnit con suites `Unit` y `Feature`, sobre SQLite en memoria, mailer `array` y cola síncrona.
+- Pruebas existentes: login, registro, logout, recuperación de contraseña, verificación de correo y perfil.
+- Comando: `docker compose exec app php artisan test`.
+- No se ejecutaron pruebas en esta documentación. Laravel Pint está declarado, pero no hay script de lint ni CI versionado.
 
-## 📌 Pendiente por implementar
+## 🚢 Despliegue
 
-- Dashboard con datos reales (pacientes, sesiones, ingresos)
-- Gestión completa de pacientes y tratamientos
-- Notificaciones y emisión de cotizaciones PDF
+No hay pipeline de CI/CD ni configuración de producción en el repositorio. El entorno documentado es local, con Docker Compose y perfiles opcionales de Cloudflare Tunnel (incluido Quick Tunnel para compartir el entorno de prueba). El despliegue productivo no está documentado.
 
----
+## 📌 Estado y pendientes
 
-## 🤝 Licencia
+- **Estado:** demo funcional, con módulos administrativos, persistencia y configuración local con Docker.
+- **Último commit:** 14 de junio de 2026 (`VERSION 1.2.2`, con cambios en el hero del sitio público y el chat de WhatsApp).
+- **Pendientes detectados:**
+  - Las imágenes de sesiones se guardan en el **disco público**. Antes de un uso productivo debe revisarse el control de acceso a esos archivos.
+  - Falta revisar la retención de datos clínicos y el cumplimiento normativo aplicable. El repositorio no documenta esa revisión.
+  - No hay transacciones explícitas, auditoría de cambios ni CI.
+  - Los perfiles de Cloudflare Tunnel son para compartir el entorno, no para producción.
 
-MIT — libre para usar y modificar con fines educativos o comerciales.
+## 📄 Licencia y autoría
+
+Desarrollado por el **Ing. Santiago Abasto**.
+
+
+Repositorio sin archivo de licencia. Sistema de uso del centro estético cliente; no se distribuye sin autorización. Autoría: no especificada en el repositorio.
