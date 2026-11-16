@@ -20,17 +20,17 @@
 
 <img src="docs/readme/divider.svg" alt="" width="100%">
 
-## 📑 Contenido
+## <img src="docs/readme/ic-indice.svg" width="24" height="24" alt=""> Contenido
 
 - [El problema](#-el-problema)
 - [La solución](#-la-solución)
 - [Funcionalidades](#-funcionalidades)
-- [Arquitectura](#️-arquitectura)
+- [Arquitectura](#-arquitectura)
 - [Flujos de trabajo](#-flujos-de-trabajo)
-- [Modelo de datos](#️-modelo-de-datos)
+- [Modelo de datos](#-modelo-de-datos)
 - [Criterios y decisiones](#-criterios-y-decisiones)
 - [Stack](#-stack)
-- [Estructura del repo](#️-estructura-del-repo)
+- [Estructura del repo](#-estructura-del-repo)
 - [Puesta en marcha](#-puesta-en-marcha)
 - [Pruebas y calidad](#-pruebas-y-calidad)
 - [Despliegue](#-despliegue)
@@ -39,11 +39,11 @@
 
 <img src="docs/readme/divider.svg" alt="" width="100%">
 
-## 🧩 El problema
+## <img src="docs/readme/ic-problema.svg" width="24" height="24" alt=""> El problema
 
 Un centro estético lleva a la vez sus pacientes, sus tratamientos, la agenda, el seguimiento de cada sesión (con fotos de antes y después) y los presupuestos. Cuando esa información vive en cuadernos, agendas y mensajes separados, es difícil saber qué se hizo, qué quedó agendado y cuánto corresponde cobrar.
 
-## 💡 La solución
+## <img src="docs/readme/ic-solucion.svg" width="24" height="24" alt=""> La solución
 
 DRAISABEL es un sistema con un sitio público informativo (con contacto por WhatsApp) y un panel interno que concentra la operación: pacientes, tratamientos, citas en calendario, sesiones con imágenes y cotizaciones calculadas en el servidor y enviadas en PDF por correo.
 
@@ -53,7 +53,7 @@ Roles que usa el sistema:
 - **Admin**: administra pacientes, tratamientos, citas, sesiones y cotizaciones.
 - **Cliente**: rol con acceso a su propio panel.
 
-## ✨ Funcionalidades
+## <img src="docs/readme/ic-funcionalidades.svg" width="24" height="24" alt=""> Funcionalidades
 
 **Sitio público**
 - Presentación del centro con llamadas de contacto por WhatsApp.
@@ -69,7 +69,7 @@ Roles que usa el sistema:
 - Cotizaciones con tratamientos, cantidades y subtotales; el total se calcula en el servidor.
 - PDF de la cotización, adjunto a un correo enviado por el mailer de Laravel.
 
-## 🏗️ Arquitectura
+## <img src="docs/readme/ic-arquitectura.svg" width="24" height="24" alt=""> Arquitectura
 
 <p align="center">
   <img src="docs/readme/flujo.svg" alt="Del paciente a la cotización: paciente, cita, sesión, cotización y correo" width="100%">
@@ -92,7 +92,7 @@ flowchart TB
 
 Docker Compose separa `app` (PHP-FPM), `vite`, `nginx`, `db` (PostgreSQL 16) y `mailhog`. Hay perfiles opcionales de Cloudflare Tunnel. No hay workers de cola en ejecución ni multi-tenancy.
 
-## 🔄 Flujos de trabajo
+## <img src="docs/readme/ic-flujos.svg" width="24" height="24" alt=""> Flujos de trabajo
 
 **Cotización con PDF y correo**
 
@@ -126,7 +126,7 @@ sequenceDiagram
     L-->>AD: Sesión visible en la ficha del paciente
 ```
 
-## 🗃️ Modelo de datos
+## <img src="docs/readme/ic-datos.svg" width="24" height="24" alt=""> Modelo de datos
 
 ```mermaid
 erDiagram
@@ -142,7 +142,7 @@ erDiagram
 
 Las migraciones aplican claves foráneas y borrado en cascada. El correo de usuario es único. Precios y totales usan decimal `10,2`. La tabla `cotizacion_tratamiento` guarda `cantidad` y `subtotal`. No hay transacciones explícitas, auditoría de cambios ni aislamiento multi-tenant.
 
-## 🧭 Criterios y decisiones
+## <img src="docs/readme/ic-criterios.svg" width="24" height="24" alt=""> Criterios y decisiones
 
 | Decisión | Por qué |
 |---|---|
@@ -153,7 +153,7 @@ Las migraciones aplican claves foráneas y borrado en cascada. El correo de usua
 | MailHog en desarrollo | Los correos de cotización se ven en local sin enviar nada a pacientes reales. |
 | Límite de 2 MB y tipos JPG/PNG en las imágenes de sesión | Acota el tamaño de los archivos guardados y evita formatos no previstos. |
 
-## 🧱 Stack
+## <img src="docs/readme/ic-stack.svg" width="24" height="24" alt=""> Stack
 
 | Capa | Tecnología | Versión (composer.json / package.json / Docker) |
 |---|---|---|
@@ -166,7 +166,7 @@ Las migraciones aplican claves foráneas y borrado en cascada. El correo de usua
 | Base de datos | PostgreSQL 16 (Docker) · SQLite en memoria para pruebas | `postgres:16` |
 | Pruebas | PHPUnit | ^11 |
 
-## 🗂️ Estructura del repo
+## <img src="docs/readme/ic-estructura.svg" width="24" height="24" alt=""> Estructura del repo
 
 ```text
 src/app/
@@ -186,7 +186,7 @@ docs/readme/            assets de este README (SVG)
 
 El código de Laravel vive en `src/`. La raíz del repositorio contiene la orquestación de Docker.
 
-## 🚀 Puesta en marcha
+## <img src="docs/readme/ic-arranque.svg" width="24" height="24" alt=""> Puesta en marcha
 
 Requisitos: **Docker** con Compose. El `.nvmrc` del repositorio indica Node 24.
 
@@ -201,18 +201,18 @@ Servicios locales (puertos del `docker-compose.yml`): sitio por Nginx en `http:/
 
 Variables de entorno: definidas en `src/.env` (no versionado). Los valores reales no se documentan aquí; las credenciales de la base de desarrollo del compose son locales.
 
-## 🧪 Pruebas y calidad
+## <img src="docs/readme/ic-pruebas.svg" width="24" height="24" alt=""> Pruebas y calidad
 
 - PHPUnit con suites `Unit` y `Feature`, sobre SQLite en memoria, mailer `array` y cola síncrona.
 - Pruebas existentes: login, registro, logout, recuperación de contraseña, verificación de correo y perfil.
 - Comando: `docker compose exec app php artisan test`.
 - No se ejecutaron pruebas en esta documentación. Laravel Pint está declarado, pero no hay script de lint ni CI versionado.
 
-## 🚢 Despliegue
+## <img src="docs/readme/ic-despliegue.svg" width="24" height="24" alt=""> Despliegue
 
 No hay pipeline de CI/CD ni configuración de producción en el repositorio. El entorno documentado es local, con Docker Compose y perfiles opcionales de Cloudflare Tunnel (incluido Quick Tunnel para compartir el entorno de prueba). El despliegue productivo no está documentado.
 
-## 📌 Estado y pendientes
+## <img src="docs/readme/ic-estado.svg" width="24" height="24" alt=""> Estado y pendientes
 
 - **Estado:** demo funcional, con módulos administrativos, persistencia y configuración local con Docker.
 - **Último commit:** 14 de junio de 2026 (`VERSION 1.2.2`, con cambios en el hero del sitio público y el chat de WhatsApp).
@@ -222,7 +222,7 @@ No hay pipeline de CI/CD ni configuración de producción en el repositorio. El 
   - No hay transacciones explícitas, auditoría de cambios ni CI.
   - Los perfiles de Cloudflare Tunnel son para compartir el entorno, no para producción.
 
-## 📄 Licencia y autoría
+## <img src="docs/readme/ic-licencia.svg" width="24" height="24" alt=""> Licencia y autoría
 
 Desarrollado por el **Ing. Santiago Abasto**.
 
