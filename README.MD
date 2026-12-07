@@ -45,29 +45,32 @@ Un centro estético lleva a la vez sus pacientes, sus tratamientos, la agenda, e
 
 ## <img src="docs/readme/ic-solucion.svg" width="24" height="24" alt=""> La solución
 
-DRAISABEL es un sistema con un sitio público informativo (con contacto por WhatsApp) y un panel interno que concentra la operación: pacientes, tratamientos, citas en calendario, sesiones con imágenes y cotizaciones calculadas en el servidor y enviadas en PDF por correo.
+DRAISABEL es un sistema con un sitio público (catálogo con precios y agenda en línea), un panel interno que concentra la operación de la Dra. (agenda por sedes y viajes, pacientes, tratamientos, sesiones con fotos y cotizaciones en PDF) y un área para cada paciente.
 
 Roles que usa el sistema:
 
-- **Visitante**: consulta el sitio informativo y contacta por WhatsApp.
-- **Admin**: administra pacientes, tratamientos, citas, sesiones y cotizaciones.
-- **Cliente**: rol con acceso a su propio panel.
+- **Visitante**: consulta tratamientos y precios, pide hora en `/agendar` o escribe por WhatsApp.
+- **Admin** (la Dra.): confirma las solicitudes y administra agenda, pacientes, tratamientos, sesiones y cotizaciones.
+- **Cliente** (paciente con cuenta): ve sus citas, sesiones y cotizaciones.
 
 ## <img src="docs/readme/ic-funcionalidades.svg" width="24" height="24" alt=""> Funcionalidades
 
 **Sitio público**
-- Presentación del centro con llamadas de contacto por WhatsApp.
+- Catálogo de tratamientos con los precios que la Dra. edita en el panel.
+- Agenda en `/agendar`: evaluación o tratamiento, en Cochabamba o Iquique, con las horas libres reales. Toda solicitud entra como pendiente.
 
 **Cuentas**
 - Registro, inicio y cierre de sesión, recuperación y confirmación de contraseña, y verificación de correo.
 - Perfil de usuario y roles `admin` y `cliente`.
 
 **Operación (panel)**
-- Tratamientos y pacientes.
-- Citas, con registro, consulta, eliminación y vista de calendario.
-- Sesiones de tratamiento con carga de imágenes de antes y después (JPG, JPEG o PNG, hasta 2 MB).
-- Cotizaciones con tratamientos, cantidades y subtotales; el total se calcula en el servidor.
-- PDF de la cotización, adjunto a un correo enviado por el mailer de Laravel.
+- Inicio con lo de hoy, próximos 7 días, pedidos por confirmar y cifras del mes; búsqueda rápida con Ctrl/⌘K.
+- Agenda: horarios por sede, viajes a Iquique por temporadas y bloqueos. La Dra. es una sola: una cita ocupa su tiempo en todas las sedes.
+- Citas (por confirmar, próximas, pasadas) y calendario por sede.
+- Ficha de cada paciente con citas, sesiones, cotizaciones y alergias destacadas.
+- Tratamientos con precio, duración y la ficha del sitio donde se muestran.
+- Sesiones con fotos de antes y después (se achican en el celular antes de subir).
+- Cotizaciones con precio del día; PDF en Bs para WhatsApp o por correo.
 
 ## <img src="docs/readme/ic-arquitectura.svg" width="24" height="24" alt=""> Arquitectura
 
@@ -161,7 +164,7 @@ Las migraciones aplican claves foráneas y borrado en cascada. El correo de usua
 | Autenticación | Laravel Breeze · Sanctum | Breeze ^2.3 · Sanctum ^4.0 |
 | Puente Inertia | `inertiajs/inertia-laravel` · `@inertiajs/react` | ^2.0 · ^2 |
 | Frontend | React · Vite · Tailwind CSS | React ^18.2 · Vite ^6.2 · Tailwind ^3.4 |
-| Interfaz | FullCalendar · Chart.js · GSAP · Framer Motion · Lenis · Bootstrap 5 | según `package.json` |
+| Interfaz | FullCalendar · GSAP · Framer Motion · Lenis · Headless UI | según `package.json` |
 | PDF | `barryvdh/laravel-dompdf` | ^3.1 |
 | Base de datos | PostgreSQL 16 (Docker) · SQLite en memoria para pruebas | `postgres:16` |
 | Pruebas | PHPUnit | ^11 |
