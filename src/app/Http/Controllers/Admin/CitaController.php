@@ -71,42 +71,68 @@ class CitaController extends Controller
             ->duracion(Tratamiento::find($validated['tratamiento_id']));
 
         // Mismo candado que la web (ReservaController): nadie toma el cupo entre la revisión y el guardado.
-        try {
-            Cache::lock('agenda:reservar', 10)->block(5, function () use ($validated) {
-                // La Dra. es una sola: no se le cruzan dos citas, aunque sean en sedes distintas.
-                if ($validated['estado'] !== 'cancelada') {
-                    $ini = \Carbon\CarbonImmutable::parse($validated['fecha_hora']);
-                    $fin = $ini->addMinutes($validated['duracion_min']);
-                    $cruce = Cita::with('paciente')->where('estado', '!=', 'cancelada')
-                        ->whereBetween('fecha_hora', [$ini->subDay(), $fin])->get()
-                        ->first(fn ($c) => $c->fecha_hora < $fin && $c->fecha_hora->copy()->addMinutes($c->duracion_min) > $ini);
-                    if ($cruce) {
-                        throw ValidationException::withMessages([
-                            'fecha_hora' => sprintf('Se cruza con la cita de %s a las %s.', $cruce->paciente?->nombre_completo ?? 'otra paciente', $cruce->fecha_hora->format('H:i')),
-                        ]);
-                    }
-                }
-
-                Cita::create($validated + ['origen' => 'admin']);
-            });
-        } catch (LockTimeoutException) {
-            throw ValidationException::withMessages(['fecha_hora' => 'La agenda está ocupada guardando otra cita. Intenta de nuevo.']);
-        }
+        $this->conCandado(function () use ($validated) {
+            if ($validated['estado'] !== 'cancelada') {
+                $this->revisarCruce($validated['fecha_hora'], $validated['duracion_min']);
+            }
+            Cita::create($validated + ['origen' => 'admin']);
+        });
 
         return redirect()->route('admin.citas.index')
                          ->with('success', 'Cita agendada correctamente.');
     }
 
     /**
-     * Confirmar o cancelar una cita (las solicitudes web llegan pendientes).
+     * Confirmar o cancelar una cita (las solicitudes web llegan pendientes),
+     * o reprogramarla a otra fecha y hora, con la misma revisión de cruces.
      */
     public function update(Request $request, Cita $cita)
     {
-        $cita->update($request->validate([
-            'estado' => 'required|in:pendiente,confirmada,cancelada',
-        ]));
+        if (! $request->has('fecha_hora')) {
+            $cita->update($request->validate([
+                'estado' => 'required|in:pendiente,confirmada,cancelada',
+            ]));
 
-        return back()->with('success', 'Cita '.$cita->estado.'.');
+            return back()->with('success', 'Cita '.$cita->estado.'.');
+        }
+
+        $datos = $request->validate([
+            'fecha_hora' => 'required|date|after:now',
+            'sede' => 'required|in:cochabamba,iquique',
+        ]);
+
+        $this->conCandado(function () use ($cita, $datos) {
+            $this->revisarCruce($datos['fecha_hora'], $cita->duracion_min, $cita->id);
+            // Una cita cancelada que se reprograma vuelve a la agenda como confirmada.
+            $cita->update($datos + ['estado' => $cita->estado === 'cancelada' ? 'confirmada' : $cita->estado]);
+        });
+
+        return back()->with('success', 'Cita reprogramada para el '.$cita->fecha_hora->format('d/m H:i').'.');
+    }
+
+    private function conCandado(callable $guardar): void
+    {
+        try {
+            Cache::lock('agenda:reservar', 10)->block(5, $guardar);
+        } catch (LockTimeoutException) {
+            throw ValidationException::withMessages(['fecha_hora' => 'La agenda está ocupada guardando otra cita. Intenta de nuevo.']);
+        }
+    }
+
+    /** La Dra. es una sola: no se le cruzan dos citas, aunque sean en sedes distintas. */
+    private function revisarCruce(string $fechaHora, int $duracion, ?int $excepto = null): void
+    {
+        $ini = \Carbon\CarbonImmutable::parse($fechaHora);
+        $fin = $ini->addMinutes($duracion);
+        $cruce = Cita::with('paciente')->where('estado', '!=', 'cancelada')
+            ->when($excepto, fn ($q) => $q->whereKeyNot($excepto))
+            ->whereBetween('fecha_hora', [$ini->subDay(), $fin])->get()
+            ->first(fn ($c) => $c->fecha_hora < $fin && $c->fecha_hora->copy()->addMinutes($c->duracion_min) > $ini);
+        if ($cruce) {
+            throw ValidationException::withMessages([
+                'fecha_hora' => sprintf('Se cruza con la cita de %s a las %s.', $cruce->paciente?->nombre_completo ?? 'otra paciente', $cruce->fecha_hora->format('H:i')),
+            ]);
+        }
     }
 
     /**

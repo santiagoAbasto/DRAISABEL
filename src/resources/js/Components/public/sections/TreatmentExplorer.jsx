@@ -8,9 +8,9 @@ import {
     useTreatments,
     treatmentCategories,
     getTreatmentsByCategory,
-    categoryImages,
     formatBs,
 } from '@/data/treatments';
+import { fondo } from '@/data/site';
 
 const accentDot = {
     nude: 'bg-nude',
@@ -24,7 +24,7 @@ const accentDot = {
  * Explorador de tratamientos: filtros por categoría, lista y panel de detalle con precios.
  * El mapa facial del hero elige el tratamiento (#t-<slug> o evento «treatment:pick»).
  */
-export default function TreatmentExplorer() {
+export default function TreatmentExplorer({ data }) {
     const treatments = useTreatments();
     const [category, setCategory] = useState('all');
     const [slug, setSlug] = useState(treatments[0]?.slug);
@@ -71,17 +71,12 @@ export default function TreatmentExplorer() {
     };
 
     return (
-        <section id="tratamientos" className="relative scroll-mt-24 py-20 sm:py-28">
+        <section id="tratamientos" className={`relative scroll-mt-24 py-20 sm:py-28 ${fondo[data.background]}`}>
             <div className="mx-auto max-w-7xl px-5 sm:px-8">
                 <SectionHeader
-                    kicker="Tratamientos"
-                    title={
-                        <>
-                            Un plan para cada rostro,
-                            <br className="hidden sm:block" /> diseñado contigo
-                        </>
-                    }
-                    lead="Cada rostro tiene una historia. Por eso cada plan comienza con una evaluación médica personalizada. Explora nuestras áreas de tratamiento."
+                    kicker={data.kicker}
+                    title={data.title}
+                    lead={data.lead}
                 />
 
                 {/* Filtros por categoría */}
@@ -153,7 +148,7 @@ export default function TreatmentExplorer() {
                             {/* Banner editorial por categoría */}
                             <div className="relative aspect-[16/7] overflow-hidden">
                                 <img
-                                    src={categoryImages[active.category]}
+                                    src={data.categoryImages.find((c) => c.category === active.category)?.image}
                                     alt=""
                                     loading="lazy"
                                     className="h-full w-full object-cover"

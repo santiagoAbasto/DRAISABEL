@@ -1,7 +1,9 @@
-import { router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { router, useForm, usePage } from '@inertiajs/react';
+import Modal from '@/Components/Modal';
 import AdminLayout from '@/Layouts/TailAdminLayout';
 import Icon from '@/Components/public/Icon';
-import { Badge, Button, DataTable, EmptyState, NextStep, PageHeader, RowAction, Segmented, fechaHora, sedes } from '@/Components/admin/ui';
+import { Badge, Button, DataTable, EmptyState, Field, NextStep, PageHeader, RowAction, Segmented, fechaHora, sedes } from '@/Components/admin/ui';
 
 const origenes = { web: 'Web', admin: 'Panel', whatsapp: 'WhatsApp' };
 const estadoTone = {
@@ -24,6 +26,7 @@ const vacio = {
 
 export default function Index({ citas, vista }) {
     const { pendientes } = usePage().props;
+    const [mover, setMover] = useState(null);
 
     const setEstado = (id, estado) => router.patch(route('admin.citas.update', id), { estado }, { preserveScroll: true });
     const eliminar = (c) => {
@@ -86,6 +89,7 @@ export default function Index({ citas, vista }) {
             render: (c) => (
                 <>
                     {c.estado === 'pendiente' && <RowAction icon="check" label="Confirmar" onClick={() => setEstado(c.id, 'confirmada')} />}
+                    <RowAction icon="clock" label="Reprogramar" onClick={() => setMover(c)} />
                     <RowAction icon="trash" label="Eliminar" danger onClick={() => eliminar(c)} />
                 </>
             ),
@@ -137,6 +141,53 @@ export default function Index({ citas, vista }) {
                     }
                 />
             </div>
+
+            <Modal show={!!mover} onClose={() => setMover(null)} maxWidth="md">
+                {mover && <Reprogramar cita={mover} onDone={() => setMover(null)} />}
+            </Modal>
         </AdminLayout>
+    );
+}
+
+/** Mover una cita a otra fecha, hora o sede; el servidor revisa que no se cruce con otra. */
+function Reprogramar({ cita, onDone }) {
+    const form = useForm({ fecha_hora: cita.fecha_hora.slice(0, 16), sede: cita.sede });
+    const guardar = (e) => {
+        e.preventDefault();
+        form.patch(route('admin.citas.update', cita.id), { preserveScroll: true, onSuccess: onDone });
+    };
+
+    return (
+        <form onSubmit={guardar} className="space-y-6 p-6 sm:p-7">
+            <div>
+                <h2 className="font-display text-2xl font-medium text-espresso">Reprogramar cita</h2>
+                <p className="mt-1 text-sm text-ink-muted">
+                    {cita.paciente?.nombre_completo ?? 'Paciente'} · hoy está para el {fechaHora(cita.fecha_hora)}
+                </p>
+            </div>
+            <Field
+                id="nueva_fecha"
+                label="Nueva fecha y hora"
+                type="datetime-local"
+                value={form.data.fecha_hora}
+                onChange={(e) => form.setData('fecha_hora', e.target.value)}
+                error={form.errors.fecha_hora}
+                hint="Si se cruza con otra cita tuya, te avisamos antes de guardar."
+                required
+            />
+            <Segmented
+                label="Sede"
+                value={form.data.sede}
+                onChange={(v) => form.setData('sede', v)}
+                options={Object.entries(sedes).map(([value, label]) => ({ value, label }))}
+            />
+            {cita.estado === 'cancelada' && (
+                <p className="rounded-2xl bg-champagne/30 px-4 py-3 text-sm text-espresso">Está cancelada: al reprogramarla vuelve a la agenda como confirmada.</p>
+            )}
+            <div className="flex flex-wrap justify-end gap-3">
+                <Button type="button" variant="secondary" onClick={onDone}>Cancelar</Button>
+                <Button type="submit" icon="check" disabled={form.processing}>{form.processing ? 'Guardando…' : 'Guardar nueva hora'}</Button>
+            </div>
+        </form>
     );
 }

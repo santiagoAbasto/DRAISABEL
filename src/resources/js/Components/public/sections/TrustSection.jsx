@@ -1,30 +1,27 @@
 import Reveal from '@/Components/public/Reveal';
 import Button from '@/Components/public/Button';
 import Medallion from '@/Components/public/Medallion';
-import { trustPoints } from '@/data/content';
-import { whatsappLink } from '@/data/site';
+import { fondo, useWhatsapp } from '@/data/site';
 
 /**
  * "Por qué elegir a la Dra." — split editorial: declaración de filosofía
  * a la izquierda, pilares de confianza en un panel de porcelana a la derecha.
  */
-export default function TrustSection() {
+export default function TrustSection({ data }) {
+    const whatsappLink = useWhatsapp();
     return (
-        <section className="bg-mist/60 py-20 sm:py-28">
+        <section id="por-que" className={`scroll-mt-24 py-20 sm:py-28 ${fondo[data.background]}`}>
             <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
                 <Reveal className="lg:sticky lg:top-28 lg:self-start">
                     <span className="inline-flex items-center gap-2.5 text-sm font-medium text-cocoa">
                         <span className="h-px w-7 bg-gold" />
-                        Por qué la Dra. Isabel Piérola
+                        {data.kicker}
                     </span>
                     <p className="mt-6 font-display text-3xl font-medium leading-tight text-espresso sm:text-[2.6rem] sm:leading-[1.1]">
-                        No se trata de cambiar quién eres. Se trata de verte
-                        descansada, luminosa y en armonía contigo.
+                        {data.statement}
                     </p>
                     <p className="mt-6 max-w-prose leading-relaxed text-ink-soft">
-                        Un enfoque médico, conservador y honesto. Aquí no se
-                        venden inseguridades: se diseñan planes seguros, con
-                        expectativas claras y acompañamiento real.
+                        {data.text}
                     </p>
                     <div className="mt-8">
                         <Button
@@ -33,16 +30,16 @@ export default function TrustSection() {
                             variant="secondary"
                             iconRight="arrow-right"
                         >
-                            Conversemos sobre ti
+                            {data.cta}
                         </Button>
                     </div>
                 </Reveal>
 
                 <ul className="porcelain flex flex-col rounded-[2rem] px-6 py-2 sm:px-9">
-                    {trustPoints.map((point, i) => (
+                    {data.points.map((point, i) => (
                         <Reveal
                             as="li"
-                            key={point.title}
+                            key={i}
                             delay={i * 90}
                             className={`flex gap-5 py-7 ${
                                 i !== 0 ? 'border-t border-cocoa/10' : ''

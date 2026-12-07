@@ -5,10 +5,9 @@ import Button from '@/Components/public/Button';
 import Icon from '@/Components/public/Icon';
 import Medallion from '@/Components/public/Medallion';
 import AuthField from '@/Components/auth/AuthField';
-import { site, whatsappLink } from '@/data/site';
+import { useSitio, useWhatsapp } from '@/data/site';
 import { useTreatments, formatBs } from '@/data/treatments';
 
-const sedes = site.locations.filter((l) => l.active);
 
 /** 'YYYY-MM-DD' desplazado n días. */
 const addDays = (fecha, n) => {
@@ -29,7 +28,7 @@ const useTick = () => {
 };
 
 /** Prefill desde la URL: /agendar?tratamiento=<slug>&sede=<cochabamba|iquique>. */
-function initialData(priceLines) {
+function initialData(priceLines, sedes) {
     const q = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
     const slug = q.get('tratamiento');
     const line = slug && priceLines.find((p) => p.tratamiento === slug);
@@ -103,7 +102,9 @@ export default function Agendar({ auth, sedes: agendaSedes, ventana }) {
     const reserva = flash?.reserva;
     const treatments = useTreatments();
     const priceLines = useMemo(() => treatments.flatMap((t) => t.prices), [treatments]);
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm(initialData(priceLines));
+    const sedes = useSitio().locations.filter((l) => l.active);
+    const whatsappLink = useWhatsapp();
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm(initialData(priceLines, sedes));
 
     const sede = sedes.find((s) => s.sede === data.sede);
     const line = priceLines.find((p) => p.nombre === data.tratamiento);
@@ -500,6 +501,8 @@ export default function Agendar({ auth, sedes: agendaSedes, ventana }) {
 }
 
 function Confirmation({ reserva }) {
+    const sedes = useSitio().locations;
+    const whatsappLink = useWhatsapp();
     const sede = sedes.find((s) => s.sede === reserva.sede);
     const servicio = reserva.tipo === 'evaluacion' ? 'una evaluación médica' : reserva.tratamiento;
     const cuando = `${longDate(reserva.fecha)} a las ${reserva.hora}`;

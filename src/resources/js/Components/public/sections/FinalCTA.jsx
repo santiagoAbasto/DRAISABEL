@@ -7,13 +7,13 @@ import Icon from '@/Components/public/Icon';
  * CTA final — banda editorial con foto ambiente, acento dorado y profundidad.
  * Cierra el recorrido antes del footer con composición premium.
  */
-export default function FinalCTA() {
+export default function FinalCTA({ data }) {
     return (
-        <section className="px-5 py-20 sm:px-8 sm:py-28">
+        <section id="agenda" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
             <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.25rem] shadow-soft ring-1 ring-white/60">
                 {/* Fondo: foto ambiente + degradados champagne para legibilidad */}
                 <img
-                    src="/media/naturalidad.jpg"
+                    src={data.background}
                     alt=""
                     aria-hidden="true"
                     loading="lazy"
@@ -33,12 +33,11 @@ export default function FinalCTA() {
                         className="porcelain inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-cocoa"
                     >
                         <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                        Tu evaluación, sin compromiso
+                        {data.chip}
                     </motion.span>
 
-                    <h2 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-medium leading-[1.04] text-espresso sm:text-[3.6rem]">
-                        Tu mejor versión empieza
-                        <br className="hidden sm:block" /> con una evaluación
+                    <h2 className="mx-auto mt-6 max-w-3xl text-balance font-display text-4xl font-medium leading-[1.04] text-espresso sm:text-[3.6rem]">
+                        {data.title}
                     </h2>
 
                     <span
@@ -47,9 +46,7 @@ export default function FinalCTA() {
                     />
 
                     <p className="mx-auto mt-6 max-w-prose text-lg leading-relaxed text-cocoa">
-                        Conversamos sobre tus objetivos y te proponemos un plan
-                        honesto, seguro y pensado para ti. Con respaldo médico y
-                        resultados naturales.
+                        {data.text}
                     </p>
 
                     <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -58,16 +55,16 @@ export default function FinalCTA() {
                             size="lg"
                             icon="calendar"
                         >
-                            Agendar evaluación
+                            {data.ctaPrimary}
                         </Button>
                         <Button href="#tratamientos" variant="secondary" size="lg">
-                            Ver tratamientos
+                            {data.ctaSecondary}
                         </Button>
                     </div>
 
                     <p className="mt-7 flex items-center justify-center gap-2 text-sm text-ink-soft">
                         <Icon name="shieldcheck" className="h-4 w-4 text-cocoa" />
-                        Evaluación médica previa · Atención en Bolivia y Chile
+                        {data.note}
                     </p>
                 </div>
             </Reveal>

@@ -9,6 +9,20 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
+        {{-- Google y vista previa al compartir (WhatsApp, Facebook): desde el CMS, sin depender de JS. --}}
+        @unless (request()->is('admin*'))
+            @php($sitio = \App\Models\Contenido::seccion('general'))
+            <meta name="description" content="{{ $sitio['seoDescription'] }}">
+            <meta property="og:type" content="website">
+            <meta property="og:site_name" content="{{ $sitio['name'] }}">
+            <meta property="og:title" content="{{ $sitio['seoTitle'] }}">
+            <meta property="og:description" content="{{ $sitio['seoDescription'] }}">
+            @if ($sitio['seoImage'])
+                <meta property="og:image" content="{{ url($sitio['seoImage']) }}">
+            @endif
+            <meta name="twitter:card" content="summary_large_image">
+        @endunless
+
         <!-- Fuentes de marca: serif editorial (Cormorant) + sans de interfaz (Inter) -->
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
         <link href="https://fonts.bunny.net/css?family=cormorant-garamond:400,500,600,600i,700|instrument-sans:400,500,600,700&display=swap" rel="stylesheet" />

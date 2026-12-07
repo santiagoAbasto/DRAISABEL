@@ -1,10 +1,13 @@
 import { Link } from '@inertiajs/react';
 import Brand from '@/Components/public/Brand';
 import Icon from '@/Components/public/Icon';
-import { site, navLinks, whatsappLink, disclaimers } from '@/data/site';
+import { useNavLinks, useSitio, useWhatsapp } from '@/data/site';
 
 export default function PublicFooter() {
     const year = new Date().getFullYear();
+    const site = useSitio();
+    const navLinks = useNavLinks();
+    const whatsappLink = useWhatsapp();
 
     return (
         <footer className="porcelain-dark relative overflow-hidden text-ivory">
@@ -19,19 +22,17 @@ export default function PublicFooter() {
                             {site.concept}.
                         </p>
                         <p className="mt-4 text-sm leading-relaxed text-ivory/60">
-                            Medicina estética avanzada con un enfoque natural,
-                            científico y cercano. Cada plan comienza con una
-                            evaluación médica.
+                            {site.footerText}
                         </p>
                         <div className="mt-6 flex items-center gap-3">
                             {[
                                 ['instagram', 'Instagram'],
                                 ['facebook', 'Facebook'],
                                 ['tiktok', 'TikTok'],
-                            ].map(([key, label]) => (
+                            ].filter(([key]) => site[key]).map(([key, label]) => (
                                 <a
                                     key={key}
-                                    href={site.social[key]}
+                                    href={site[key]}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label={label}
@@ -88,7 +89,7 @@ export default function PublicFooter() {
                             {site.locations
                                 .filter((l) => l.active)
                                 .map((loc) => (
-                                    <li key={loc.id} className="text-sm">
+                                    <li key={loc.sede} className="text-sm">
                                         <p className="flex items-center gap-2 font-medium text-ivory">
                                             <Icon
                                                 name="map-pin"
@@ -106,7 +107,7 @@ export default function PublicFooter() {
 
                 <div className="mt-14 border-t border-ivory/10 pt-8">
                     <p className="max-w-3xl text-xs leading-relaxed text-ivory/45">
-                        {disclaimers.results} {disclaimers.educational}
+                        {site.disclaimerResults} {site.disclaimerEducational}
                     </p>
                     <div className="mt-5 flex flex-col gap-2 text-xs text-ivory/45 sm:flex-row sm:items-center sm:justify-between">
                         <p>

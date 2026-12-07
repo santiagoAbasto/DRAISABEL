@@ -30,14 +30,6 @@ export const treatmentCategories = [
     { id: 'regenerativa', label: 'Medicina regenerativa' },
 ];
 
-/** Imagen editorial por categoría (mostrada en el panel de detalle). */
-export const categoryImages = {
-    inyectables: '/media/armonizacion-profile.jpg',
-    bioestimuladores: '/media/edu-bioestimuladores.jpg',
-    'sin-rellenos': '/media/skin-texture.jpg',
-    piel: '/media/piel-dewy.jpg',
-    regenerativa: '/media/regenerativa-serum.jpg',
-};
 
 const catalog = [
     {

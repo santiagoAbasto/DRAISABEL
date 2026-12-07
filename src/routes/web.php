@@ -17,6 +17,7 @@ Route::get('/', function () {
         'laravelVersion' => Application::VERSION,
         'phpVersion'     => PHP_VERSION,
         'precios'        => \App\Models\Tratamiento::paraWeb(),
+        'contenido'      => \App\Models\Contenido::todo(),
     ]);
 });
 
@@ -46,6 +47,15 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
     Route::get('buscar', \App\Http\Controllers\Admin\BuscarController::class)->middleware('throttle:120,1')->name('buscar');
+
+    // Sitio web (CMS): textos, fotos y fondos de cada sección del home.
+    Route::controller(\App\Http\Controllers\Admin\SitioController::class)->prefix('sitio')->name('sitio.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('archivo', 'archivo')->middleware('throttle:30,1')->name('archivo');
+        Route::get('{seccion}', 'edit')->name('edit');
+        Route::put('{seccion}', 'update')->name('update');
+        Route::delete('{seccion}', 'destroy')->name('destroy');
+    });
 
     // Recursos del admin
     Route::resource('tratamientos', \App\Http\Controllers\Admin\TratamientoController::class)->except('show');

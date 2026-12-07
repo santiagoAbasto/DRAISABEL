@@ -96,4 +96,18 @@ class ProfileTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_borrar_la_cuenta_conserva_la_ficha_clinica_y_la_dra_no_puede_borrarse(): void
+    {
+        $user = User::factory()->create(['role' => 'cliente']);
+        $paciente = \App\Models\Paciente::create(['nombre_completo' => 'Prueba', 'user_id' => $user->id]);
+
+        $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
+        $this->assertNull($user->fresh());
+        $this->assertNull($paciente->fresh()->user_id);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->delete('/profile', ['password' => 'password'])->assertForbidden();
+        $this->assertNotNull($admin->fresh());
+    }
 }

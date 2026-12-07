@@ -31,7 +31,7 @@ export default function SectionHeader({
                     {kicker}
                 </span>
             )}
-            <h2 className="font-display text-4xl font-medium leading-[1.05] text-espresso sm:text-5xl">
+            <h2 className="text-balance font-display text-4xl font-medium leading-[1.05] text-espresso sm:text-5xl">
                 {title}
             </h2>
             {lead && (

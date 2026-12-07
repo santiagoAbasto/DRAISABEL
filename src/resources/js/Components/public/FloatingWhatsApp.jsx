@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { whatsappLink } from '@/data/site';
+import { useWhatsapp } from '@/data/site';
 
 const WA = '#25D366';
 const WA_DARK = '#11a14a';
@@ -21,6 +21,7 @@ const GLYPH =
  * - Accesible (aria-label, foco visible, ≥44pt) y respeta reduced-motion.
  */
 export default function FloatingWhatsApp() {
+    const whatsappLink = useWhatsapp();
     const reduce = useReducedMotion();
     const [hovering, setHovering] = useState(false);
     const [autoOpen, setAutoOpen] = useState(false);

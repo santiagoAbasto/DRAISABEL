@@ -1,23 +1,23 @@
 import SectionHeader from '@/Components/public/SectionHeader';
 import Reveal from '@/Components/public/Reveal';
 import Icon from '@/Components/public/Icon';
-import { testimonials } from '@/data/content';
-import { disclaimers } from '@/data/site';
+import { fondo, useSitio } from '@/data/site';
 
 /**
  * Resultados naturales (enfoque ético) + testimonios.
  * Cita destacada grande + voces secundarias. Sin promesas de resultado.
  */
-export default function Testimonials() {
-    const [featured, ...rest] = testimonials;
+export default function Testimonials({ data }) {
+    const sitio = useSitio();
+    const [featured, ...rest] = data.items;
 
     return (
-        <section className="bg-mist/60 py-20 sm:py-28">
+        <section id="testimonios" className={`scroll-mt-24 py-20 sm:py-28 ${fondo[data.background]}`}>
             <div className="mx-auto max-w-7xl px-5 sm:px-8">
                 <SectionHeader
-                    kicker="Resultados naturales"
-                    title="Que se note que estás bien, no qué te hiciste"
-                    lead="Buscamos resultados sutiles y armónicos. Estas son algunas experiencias de pacientes, compartidas con respeto y de forma ética."
+                    kicker={data.kicker}
+                    title={data.title}
+                    lead={data.lead}
                 />
 
                 <div className="mt-12 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
@@ -49,7 +49,7 @@ export default function Testimonials() {
                     <div className="grid gap-5">
                         {rest.map((t, i) => (
                             <Reveal
-                                key={t.quote}
+                                key={i}
                                 delay={i * 90}
                                 className="porcelain rounded-2xl p-6"
                             >
@@ -76,7 +76,7 @@ export default function Testimonials() {
                 </div>
 
                 <p className="mt-8 max-w-prose text-xs leading-relaxed text-ink-muted">
-                    {disclaimers.results} {disclaimers.images}
+                    {sitio.disclaimerResults} {sitio.disclaimerImages}
                 </p>
             </div>
         </section>

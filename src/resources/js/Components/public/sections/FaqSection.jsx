@@ -2,33 +2,33 @@ import { useState } from 'react';
 import SectionHeader from '@/Components/public/SectionHeader';
 import Reveal from '@/Components/public/Reveal';
 import Icon from '@/Components/public/Icon';
-import { faqs } from '@/data/content';
+import { fondo } from '@/data/site';
 
 /**
  * Preguntas frecuentes — acordeón accesible (aria-expanded + región asociada).
  */
-export default function FaqSection() {
+export default function FaqSection({ data }) {
     const [open, setOpen] = useState(0);
 
     return (
-        <section className="py-20 sm:py-28">
+        <section id="preguntas" className={`scroll-mt-24 py-20 sm:py-28 ${fondo[data.background]}`}>
             <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
                 <div className="lg:sticky lg:top-28 lg:self-start">
                     <SectionHeader
-                        kicker="Preguntas frecuentes"
-                        title="Resolvemos tus dudas antes de empezar"
-                        lead="Y si te queda alguna, escríbenos por WhatsApp: te respondemos con gusto."
+                        kicker={data.kicker}
+                        title={data.title}
+                        lead={data.lead}
                     />
                 </div>
 
                 <Reveal as="ul" className="porcelain flex flex-col rounded-[2rem] px-6 sm:px-8">
-                    {faqs.map((faq, i) => {
+                    {data.items.map((faq, i) => {
                         const isOpen = open === i;
                         const panelId = `faq-panel-${i}`;
                         const btnId = `faq-btn-${i}`;
                         return (
                             <li
-                                key={faq.q}
+                                key={i}
                                 className="border-t border-cocoa/10 first:border-t-0"
                             >
                                 <h3>

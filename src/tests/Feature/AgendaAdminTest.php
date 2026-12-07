@@ -109,4 +109,31 @@ class AgendaAdminTest extends TestCase
         $this->post(route('admin.citas.store'), $cita('16:30'))->assertSessionHasNoErrors();
         $this->assertSame(2, Cita::count());
     }
+
+    public function test_reprograma_una_cita_sin_cruzarla_con_otra(): void
+    {
+        $lunes = CarbonImmutable::now()->next('Monday');
+        $paciente = Paciente::create(['nombre_completo' => 'Prueba']);
+        $nueva = fn ($hora, $estado = 'confirmada') => Cita::create([
+            'paciente_id' => $paciente->id, 'tipo' => 'evaluacion', 'sede' => 'iquique',
+            'fecha_hora' => $lunes->format("Y-m-d {$hora}"), 'estado' => $estado, 'duracion_min' => 30, 'profesional' => 'Dra.',
+        ]);
+        $a = $nueva('10:00');
+        $nueva('16:00');
+        $mover = fn ($cita, $hora) => $this->patch(route('admin.citas.update', $cita), [
+            'fecha_hora' => $lunes->format("Y-m-d\T{$hora}"), 'sede' => 'cochabamba',
+        ]);
+
+        $this->actingAs($this->admin);
+        $mover($a, '16:15')->assertSessionHasErrors('fecha_hora');
+        $mover($a, '10:15')->assertSessionHasNoErrors(); // se cruza solo consigo misma: vale
+        $this->assertSame('10:15', $a->fresh()->fecha_hora->format('H:i'));
+        $this->assertSame('cochabamba', $a->fresh()->sede);
+
+        $c = $nueva('12:00', 'cancelada');
+        $mover($c, '12:30')->assertSessionHasNoErrors();
+        $this->assertSame('confirmada', $c->fresh()->estado);
+
+        $this->patch(route('admin.citas.update', $a), ['fecha_hora' => '2020-01-01T10:00', 'sede' => 'iquique'])->assertSessionHasErrors('fecha_hora');
+    }
 }

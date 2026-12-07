@@ -3,29 +3,35 @@ import Reveal from '@/Components/public/Reveal';
 import Button from '@/Components/public/Button';
 import Medallion from '@/Components/public/Medallion';
 import FaceMap from '@/Components/public/FaceMap';
-import { site } from '@/data/site';
+import { useSitio } from '@/data/site';
 import { useParallax } from '@/hooks/useGsap';
+
+// Columnas de la placa de cifras según cuántas haya (2 a 4, desde el CMS).
+const columnas = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
 
 /**
  * Hero: claim + CTAs a la izquierda, mapa facial anotado sobre un plato de
  * porcelana a la derecha (único momento animado al cargar), y la placa de
  * cifras reales flotando sobre el borde inferior.
  */
-export default function Hero() {
+export default function Hero({ data }) {
+    const sitio = useSitio();
     const haloRef = useParallax({ distance: 48 });
     const [videoReady, setVideoReady] = useState(false);
 
     return (
-        <section className="relative pt-28 sm:pt-32 lg:pt-36">
+        <section id="inicio" className="relative pt-28 sm:pt-32 lg:pt-36">
             {/* Fondo cinemático: el poster es el primer fotograma del video. */}
             <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
                 <img
-                    src="/media/hero-poster.jpg"
+                    src={data.background}
                     alt=""
                     aria-hidden="true"
                     className="absolute inset-0 h-full w-full object-cover opacity-80"
                 />
+                {data.video && (
                 <video
+                    key={data.video}
                     autoPlay
                     muted
                     loop
@@ -36,8 +42,9 @@ export default function Hero() {
                         videoReady ? 'opacity-80' : 'opacity-0'
                     }`}
                 >
-                    <source src="/media/hero.mp4" type="video/mp4" />
+                    <source src={data.video} type={data.video.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
                 </video>
+                )}
                 <div className="absolute inset-0 bg-gradient-to-r from-ivory via-ivory/80 to-ivory/30" />
                 <div className="absolute inset-0 bg-gradient-to-b from-ivory/10 via-transparent to-ivory" />
             </div>
@@ -53,29 +60,29 @@ export default function Hero() {
                     <Reveal>
                         <span className="porcelain inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-cocoa">
                             <span className="h-2 w-2 rounded-full bg-gold shadow-[0_0_0_3px_rgba(200,164,106,0.2)]" />
-                            {site.role}
+                            {sitio.role}
                         </span>
                     </Reveal>
 
                     <Reveal delay={80}>
                         <h1 className="mt-7 font-display font-medium leading-[0.96] tracking-[-0.02em] text-espresso text-[clamp(2.9rem,6.6vw,5.4rem)]">
-                            Belleza natural con respaldo médico
+                            {data.title}
                         </h1>
                     </Reveal>
 
                     <Reveal delay={160}>
                         <p className="mt-6 max-w-prose text-lg leading-relaxed text-ink-soft">
-                            {site.subconcept}
+                            {data.lead}
                         </p>
                     </Reveal>
 
                     <Reveal delay={240}>
                         <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
                             <Button href={route('agendar')} size="lg" icon="calendar">
-                                Agendar evaluación
+                                {data.ctaPrimary}
                             </Button>
                             <Button href="#tratamientos" variant="secondary" size="lg">
-                                Ver tratamientos y precios
+                                {data.ctaSecondary}
                             </Button>
                         </div>
                     </Reveal>
@@ -83,15 +90,15 @@ export default function Hero() {
                     <Reveal delay={320}>
                         <div className="mt-10 flex items-center gap-4">
                             <img
-                                src="/brand/doctora.jpg"
+                                src={data.doctorPhoto}
                                 alt=""
                                 className="h-14 w-14 rounded-full object-cover object-[center_22%] shadow-card ring-[3px] ring-porcelain"
                             />
                             <p className="text-sm leading-snug text-ink-soft">
                                 <span className="block font-semibold text-espresso">
-                                    Te atiende personalmente la Dra. Isabel Piérola
+                                    {data.doctorLine1}
                                 </span>
-                                Postgrado en Medicina Estética, Universidad Autónoma de Chile
+                                {data.doctorLine2}
                             </p>
                         </div>
                     </Reveal>
@@ -111,7 +118,7 @@ export default function Hero() {
                     />
                     <FaceMap className="relative w-full" />
                     <p className="relative -mt-2 text-center text-sm text-ink-muted">
-                        Toca una zona para ver su tratamiento
+                        {data.faceHint}
                     </p>
                 </div>
             </div>
@@ -119,9 +126,9 @@ export default function Hero() {
             {/* Placa de cifras reales */}
             <div className="relative z-10 mx-auto mt-14 max-w-7xl px-5 sm:px-8">
                 <Reveal>
-                    <dl className="porcelain grid grid-cols-2 gap-x-6 gap-y-7 rounded-[2rem] px-6 py-7 sm:px-10 lg:grid-cols-4">
-                        {site.stats.map((stat) => (
-                            <div key={stat.label} className="flex items-center gap-4">
+                    <dl className={`porcelain grid grid-cols-2 gap-x-6 gap-y-7 rounded-[2rem] px-6 py-7 sm:px-10 ${columnas[data.stats.length] ?? 'lg:grid-cols-4'}`}>
+                        {data.stats.map((stat, i) => (
+                            <div key={i} className="flex items-center gap-4">
                                 <Medallion icon={stat.icon} className={stat.icon === 'star' ? 'text-gold' : ''} />
                                 <div>
                                     <dt className="sr-only">{stat.label}</dt>

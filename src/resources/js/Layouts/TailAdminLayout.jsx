@@ -5,7 +5,9 @@ import Logo from '@/Components/public/Logo';
 import CommandPalette from '@/Components/admin/CommandPalette';
 
 const nav = [
-    { items: [{ label: 'Inicio', icon: 'home', route: 'admin.dashboard', exact: true }] },
+    // Primero la web (CMS); después, el panel de la Dra.
+    { label: 'Sitio web', items: [{ label: 'Contenido del sitio', icon: 'layers', route: 'admin.sitio.index' }] },
+    { label: 'Panel de la Dra.', items: [{ label: 'Inicio', icon: 'home', route: 'admin.dashboard', exact: true }] },
     {
         label: 'Agenda',
         items: [
@@ -123,10 +125,10 @@ function Sidebar({ path, pendientes, user, onClose }) {
                     <span className="medallion-dark grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-semibold">
                         {initials(user?.name)}
                     </span>
-                    <div className="min-w-0 flex-1">
+                    <Link href={route('profile.edit')} onClick={onClose} title="Mi cuenta" className="min-w-0 flex-1 rounded-lg hover:opacity-80">
                         <p className="truncate text-sm font-medium text-ivory">{user?.name}</p>
-                        <p className="truncate text-xs text-ivory/55">{user?.email}</p>
-                    </div>
+                        <p className="truncate text-xs text-ivory/55">Mi cuenta · cambiar contraseña</p>
+                    </Link>
                     <button
                         type="button"
                         onClick={() => router.post(route('logout'))}

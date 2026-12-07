@@ -3,7 +3,7 @@ import AuthVisualPanel from '@/Components/auth/AuthVisualPanel';
 import Logo from '@/Components/public/Logo';
 import Icon from '@/Components/public/Icon';
 import Reveal from '@/Components/public/Reveal';
-import { whatsappLink } from '@/data/site';
+import { useWhatsapp } from '@/data/site';
 
 /**
  * Layout split-screen premium para login / registro / recuperación.
@@ -15,6 +15,7 @@ import { whatsappLink } from '@/data/site';
  * @param {React.ReactNode} props.children  el formulario
  */
 export default function AuthLayout({ title, subtitle, children }) {
+    const whatsappLink = useWhatsapp();
     return (
         <div className="grid min-h-screen bg-ivory lg:grid-cols-2">
             <AuthVisualPanel />

@@ -4,26 +4,28 @@ import Reveal from '@/Components/public/Reveal';
 import Button from '@/Components/public/Button';
 import Icon from '@/Components/public/Icon';
 import Medallion from '@/Components/public/Medallion';
-import { site, whatsappLink } from '@/data/site';
+import { fondo, useSitio, useWhatsapp } from '@/data/site';
 
 /**
  * Ubicación y horarios: mapa real de la sede elegida, fichas de cada sede y CTA directo.
  */
-export default function LocationSection() {
-    const activeLocations = site.locations.filter((l) => l.active);
-    const [mapId, setMapId] = useState(activeLocations[0]?.id);
-    const shown = activeLocations.find((l) => l.id === mapId) ?? activeLocations[0];
+export default function LocationSection({ data }) {
+    const whatsappLink = useWhatsapp();
+    const activeLocations = useSitio().locations.filter((l) => l.active);
+    const [mapId, setMapId] = useState(activeLocations[0]?.sede);
+    const shown = activeLocations.find((l) => l.sede === mapId) ?? activeLocations[0];
+    if (!shown) return null; // todas las sedes apagadas en el CMS
     const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(
         `${shown.address}, ${shown.city}, ${shown.country}`,
     )}&z=16&output=embed`;
 
     return (
-        <section id="contacto" className="bg-mist/60 py-20 scroll-mt-24 sm:py-28">
+        <section id="contacto" className={`scroll-mt-24 py-20 sm:py-28 ${fondo[data.background]}`}>
             <div className="mx-auto max-w-7xl px-5 sm:px-8">
                 <SectionHeader
-                    kicker="Dónde encontrarnos"
-                    title="Atención en Bolivia y Chile"
-                    lead="Consultas en Cochabamba e Iquique, siempre previo agendamiento. Escríbenos por WhatsApp a la sede que prefieras."
+                    kicker={data.kicker}
+                    title={data.title}
+                    lead={data.lead}
                 />
 
                 <div className="mt-12 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
@@ -35,13 +37,13 @@ export default function LocationSection() {
                             aria-label="Sede en el mapa"
                         >
                             {activeLocations.map((loc) => {
-                                const on = loc.id === shown.id;
+                                const on = loc.sede === shown.sede;
                                 return (
                                     <button
-                                        key={loc.id}
+                                        key={loc.sede}
                                         role="tab"
                                         aria-selected={on}
-                                        onClick={() => setMapId(loc.id)}
+                                        onClick={() => setMapId(loc.sede)}
                                         className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                                             on ? 'btn-primary' : 'text-ink-soft hover:text-espresso'
                                         }`}
@@ -52,7 +54,7 @@ export default function LocationSection() {
                             })}
                         </div>
                         <iframe
-                            key={shown.id}
+                            key={shown.sede}
                             title={`Mapa: ${shown.address}, ${shown.city}`}
                             src={mapSrc}
                             loading="lazy"
@@ -65,7 +67,7 @@ export default function LocationSection() {
                     <div className="grid gap-5">
                         {activeLocations.map((loc, i) => (
                             <Reveal
-                                key={loc.id}
+                                key={loc.sede}
                                 delay={i * 90}
                                 className="porcelain rounded-2xl p-6"
                             >
@@ -126,7 +128,7 @@ export default function LocationSection() {
                                 className="w-full"
                                 size="lg"
                             >
-                                Escribir por WhatsApp
+                                {data.cta}
                             </Button>
                         </Reveal>
                     </div>

@@ -2,62 +2,61 @@ import { Head } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import Hero from '@/Components/public/sections/Hero';
 import TreatmentExplorer from '@/Components/public/sections/TreatmentExplorer';
+import AboutSection from '@/Components/public/sections/AboutSection';
+import GallerySection from '@/Components/public/sections/GallerySection';
 import TrustSection from '@/Components/public/sections/TrustSection';
 import PatientJourney from '@/Components/public/sections/PatientJourney';
-import DoctorAuthority from '@/Components/public/sections/DoctorAuthority';
+import SafetySection from '@/Components/public/sections/SafetySection';
 import Testimonials from '@/Components/public/sections/Testimonials';
 import EducationPreview from '@/Components/public/sections/EducationPreview';
 import FaqSection from '@/Components/public/sections/FaqSection';
 import LocationSection from '@/Components/public/sections/LocationSection';
 import FinalCTA from '@/Components/public/sections/FinalCTA';
-import { site } from '@/data/site';
+import { useSitio } from '@/data/site';
 
-const SEO_TITLE = `${site.name} | ${site.role}`;
-const SEO_DESCRIPTION =
-    'Medicina estética inyectable y antienvejecimiento: botox, rellenos, bioestimuladores y medicina regenerativa. Consultas en Cochabamba (Bolivia) e Iquique (Chile).';
-
-const clinicSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'MedicalClinic',
-    name: site.name,
-    description: SEO_DESCRIPTION,
-    medicalSpecialty: 'Dermatology',
-    sameAs: Object.values(site.social),
-    telephone: `+${site.whatsapp.number}`,
-    areaServed: site.locations
-        .filter((l) => l.active)
-        .map((l) => ({ '@type': 'City', name: `${l.city}, ${l.country}` })),
+/** Componente de cada sección del CMS; el orden lo da config/sitio.php. */
+const secciones = {
+    hero: Hero,
+    treatments: TreatmentExplorer,
+    about: AboutSection,
+    gallery: GallerySection,
+    trust: TrustSection,
+    journey: PatientJourney,
+    safety: SafetySection,
+    testimonials: Testimonials,
+    education: EducationPreview,
+    faq: FaqSection,
+    contact: LocationSection,
+    cta: FinalCTA,
 };
 
-export default function Welcome({ auth }) {
+export default function Welcome({ auth, contenido }) {
+    const sitio = useSitio();
+
+    // Datos estructurados para SEO (clínica médico-estética). Las meta de Google y
+    // de WhatsApp van en app.blade.php, que las ve el robot sin ejecutar JS.
+    const clinica = {
+        '@context': 'https://schema.org',
+        '@type': 'MedicalClinic',
+        name: sitio.name,
+        description: sitio.seoDescription,
+        medicalSpecialty: 'Dermatology',
+        sameAs: [sitio.instagram, sitio.facebook, sitio.tiktok].filter(Boolean),
+        telephone: `+${sitio.whatsappNumber}`,
+        areaServed: sitio.locations
+            .filter((l) => l.active)
+            .map((l) => ({ '@type': 'City', name: `${l.city}, ${l.country}` })),
+    };
+
     return (
         <PublicLayout auth={auth}>
-            <Head title={site.role}>
-                <meta name="description" content={SEO_DESCRIPTION} />
-                <meta property="og:type" content="website" />
-                <meta property="og:title" content={SEO_TITLE} />
-                <meta property="og:description" content={SEO_DESCRIPTION} />
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content={SEO_TITLE} />
-                <meta name="twitter:description" content={SEO_DESCRIPTION} />
-            </Head>
+            <Head title={sitio.role} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clinica) }} />
 
-            {/* Datos estructurados para SEO (clínica médico-estética) */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(clinicSchema) }}
-            />
-
-            <Hero />
-            <TreatmentExplorer />
-            <TrustSection />
-            <PatientJourney />
-            <DoctorAuthority />
-            <Testimonials />
-            <EducationPreview />
-            <FaqSection />
-            <LocationSection />
-            <FinalCTA />
+            {Object.entries(contenido).map(([clave, data]) => {
+                const Seccion = secciones[clave];
+                return Seccion && data.visible !== false ? <Seccion key={clave} data={data} /> : null;
+            })}
         </PublicLayout>
     );
 }

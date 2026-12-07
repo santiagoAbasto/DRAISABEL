@@ -4,7 +4,7 @@ import Button from '@/Components/public/Button';
 import Icon from '@/Components/public/Icon';
 import Medallion from '@/Components/public/Medallion';
 import { Badge, bs, fecha, fechaHora, sedes } from '@/Components/admin/ui';
-import { whatsappLink } from '@/data/site';
+import { useWhatsapp } from '@/data/site';
 
 const estado = { pendiente: ['gold', 'Por confirmar'], confirmada: ['sage', 'Confirmada'], cancelada: ['muted', 'Cancelada'] };
 const servicio = (c) => (c.tipo === 'evaluacion' ? 'Evaluación' : c.tratamiento?.nombre ?? 'Tratamiento');
@@ -40,6 +40,7 @@ function Citas({ citas }) {
 /** Área de la paciente: sus citas, sesiones y cotizaciones con datos reales. */
 export default function Dashboard({ proximas, pasadas, sesiones, cotizaciones }) {
     const { auth } = usePage().props;
+    const whatsappLink = useWhatsapp();
     const nombre = auth.user.name.split(' ')[0];
     const [siguiente, ...resto] = proximas.filter((c) => c.estado !== 'cancelada');
     const canceladas = proximas.filter((c) => c.estado === 'cancelada');
@@ -56,6 +57,7 @@ export default function Dashboard({ proximas, pasadas, sesiones, cotizaciones })
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <Button href={route('agendar')} icon="calendar" size="sm">Agendar una hora</Button>
+                            <Button href={route('profile.edit')} variant="secondary" size="sm">Mi cuenta</Button>
                             <Button variant="secondary" size="sm" onClick={() => router.post(route('logout'))}>Cerrar sesión</Button>
                         </div>
                     </div>

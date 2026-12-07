@@ -39,6 +39,8 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            // Datos del consultorio editables en el CMS (nombre, WhatsApp, redes, sedes, avisos).
+            'sitio' => fn () => \App\Models\Contenido::seccion('general'),
             // Aviso del menú del panel: solicitudes por confirmar.
             'pendientes' => fn () => $request->user()?->isAdmin()
                 ? \App\Models\Cita::where('estado', 'pendiente')->count()

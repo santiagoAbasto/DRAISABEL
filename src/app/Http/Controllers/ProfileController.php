@@ -37,7 +37,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit');
+        return Redirect::route('profile.edit')->with('success', 'Datos guardados.');
     }
 
     /**
@@ -45,6 +45,9 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // La cuenta de la Dra. no se borra desde el perfil: se quedaría sin panel.
+        abort_if($request->user()->isAdmin(), 403);
+
         $request->validate([
             'password' => ['required', 'current_password'],
         ]);
@@ -52,6 +55,10 @@ class ProfileController extends Controller
         $user = $request->user();
 
         Auth::logout();
+
+        // La ficha clínica (citas, sesiones, cotizaciones) es de la consulta: se desliga de la
+        // cuenta en vez de borrarse en cascada junto con ella.
+        \App\Models\Paciente::where('user_id', $user->id)->update(['user_id' => null]);
 
         $user->delete();
 

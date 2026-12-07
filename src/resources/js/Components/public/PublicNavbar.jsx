@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/react';
 import Brand from '@/Components/public/Brand';
 import Button from '@/Components/public/Button';
 import Icon from '@/Components/public/Icon';
-import { navLinks, whatsappLink } from '@/data/site';
+import { useNavLinks, useWhatsapp } from '@/data/site';
 import { useScrolled } from '@/hooks/useScrolled';
 
 export default function PublicNavbar({ auth }) {
@@ -26,6 +26,8 @@ export default function PublicNavbar({ auth }) {
     }, []);
 
     const user = auth?.user;
+    const navLinks = useNavLinks();
+    const whatsappLink = useWhatsapp();
 
     return (
         <header
