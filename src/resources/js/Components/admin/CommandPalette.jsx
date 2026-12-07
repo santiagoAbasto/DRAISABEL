@@ -95,7 +95,7 @@ export default function CommandPalette({ open, onClose }) {
 
     return (
         <div className="fixed inset-0 z-[70] flex items-start justify-center px-3 pt-[12vh] sm:px-6">
-            <div className="absolute inset-0 bg-espresso/40 backdrop-blur-sm" onClick={onClose} />
+            <div className="absolute inset-0 bg-espresso/40 dark:bg-black/60 backdrop-blur-sm" onClick={onClose} />
             <div role="dialog" aria-modal="true" aria-label="Búsqueda rápida" className="porcelain relative w-full max-w-xl overflow-hidden rounded-[1.5rem]">
                 <div className="flex items-center gap-3 border-b border-cocoa/10 px-5">
                     <Icon name="search" className="h-5 w-5 shrink-0 text-ink-muted" />

@@ -48,12 +48,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('buscar', \App\Http\Controllers\Admin\BuscarController::class)->middleware('throttle:120,1')->name('buscar');
 
     // Recursos del admin
-    Route::resource('tratamientos', \App\Http\Controllers\Admin\TratamientoController::class);
+    Route::resource('tratamientos', \App\Http\Controllers\Admin\TratamientoController::class)->except('show');
     Route::resource('pacientes', \App\Http\Controllers\Admin\PacienteController::class);
     Route::resource('cotizaciones', \App\Http\Controllers\Admin\CotizacionController::class)->only(['index', 'create', 'store', 'destroy'])->parameters(['cotizaciones' => 'cotizacion']);
     Route::get('cotizaciones/{cotizacion}/pdf', [\App\Http\Controllers\Admin\CotizacionController::class, 'pdf'])->name('cotizaciones.pdf');
     Route::resource('sesiones', \App\Http\Controllers\Admin\SesionController::class)->only(['index', 'create', 'store', 'destroy'])->parameters(['sesiones' => 'sesion']);
-    Route::resource('citas', \App\Http\Controllers\Admin\CitaController::class);
+    Route::resource('citas', \App\Http\Controllers\Admin\CitaController::class)->except(['show', 'edit']);
     Route::get('citas-calendario', [\App\Http\Controllers\Admin\CitaController::class, 'calendario'])->name('citas.calendario');
 
     // Agenda: horarios semanales, viajes (temporadas) y bloqueos

@@ -25,7 +25,7 @@ export default function AuthField({
     const errId = error ? `${id}-error` : undefined;
 
     const base =
-        'w-full rounded-xl bg-ivory/70 text-espresso placeholder:text-ink-muted/70 shadow-well transition-all duration-200 ease-out-quart focus:bg-white focus:outline-none focus:ring-2 focus:shadow-[0_0_0_6px_rgba(200,164,106,0.16)] ' +
+        'w-full rounded-xl bg-ivory/70 text-espresso placeholder:text-ink-muted/70 shadow-well transition-all duration-200 ease-out-quart focus:bg-porcelain focus:outline-none focus:ring-2 focus:shadow-[0_0_0_6px_rgba(200,164,106,0.16)] ' +
         (error ? 'ring-1 ring-[#c2685c]/60 focus:ring-[#c2685c]' : 'focus:ring-gold/80');
     const pad = icon ? 'pl-11 pr-4 py-3' : isPassword ? 'pl-4 pr-11 py-3' : 'px-4 py-3';
 
@@ -99,7 +99,7 @@ export default function AuthField({
             {error && (
                 <p
                     id={errId}
-                    className="mt-1.5 flex items-center gap-1.5 text-sm text-[#b4493d]"
+                    className="mt-1.5 flex items-center gap-1.5 text-sm text-danger"
                 >
                     <Icon name="close" className="h-3.5 w-3.5 shrink-0" />
                     {error}

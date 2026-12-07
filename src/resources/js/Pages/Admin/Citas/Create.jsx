@@ -113,7 +113,7 @@ export default function Create({ pacientes, tratamientos }) {
                         rows={3}
                         value={data.observaciones}
                         onChange={(e) => setData('observaciones', e.target.value)}
-                        className="w-full rounded-xl border-0 bg-ivory/70 px-4 py-3 text-espresso shadow-well focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/80"
+                        className="w-full rounded-xl border-0 bg-ivory/70 px-4 py-3 text-espresso shadow-well focus:bg-porcelain focus:outline-none focus:ring-2 focus:ring-gold/80"
                     />
                 </div>
 

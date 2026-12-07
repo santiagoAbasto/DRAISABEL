@@ -8,7 +8,8 @@ import AdminLayout from '@/Layouts/TailAdminLayout';
 import Icon from '@/Components/public/Icon';
 import { Badge, Button, PageHeader, Segmented, fechaHora, sedes as nombres } from '@/Components/admin/ui';
 
-const color = { pendiente: '#C8A46A', confirmada: '#6E5147', cancelada: '#B9AEA6' };
+// Tokens del tema (app.css): siguen al modo claro u oscuro, igual que la leyenda.
+const color = { pendiente: 'rgb(var(--c-gold))', confirmada: 'rgb(var(--c-cocoa))', cancelada: 'rgb(var(--c-ink-muted))' };
 const estadoTone = { pendiente: 'gold', confirmada: 'sage', cancelada: 'muted' };
 const masUnDia = (f) => {
     const d = new Date(`${f}T12:00:00`);
@@ -42,7 +43,7 @@ export default function Calendario({ citas, temporadas, bloqueos }) {
                 end: masUnDia(t.hasta),
                 allDay: true,
                 display: 'background',
-                color: '#B8C6B1',
+                color: 'rgb(var(--c-sage))',
                 title: `Viaje a ${nombres[t.sede] ?? t.sede}`,
             })),
             ...bloqueos.filter((b) => ver(b.sede)).map((b) => ({
@@ -59,6 +60,7 @@ export default function Calendario({ citas, temporadas, bloqueos }) {
                 start: c.fecha_hora,
                 end: new Date(new Date(c.fecha_hora).getTime() + (c.duracion_min ?? 60) * 6e4),
                 color: color[c.estado],
+                textColor: c.estado === 'pendiente' ? '#2c211e' : 'rgb(var(--c-ivory))',
                 classNames: c.estado === 'cancelada' ? ['line-through', 'opacity-70'] : [],
                 extendedProps: { cita: c },
             })),

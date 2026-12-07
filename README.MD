@@ -65,6 +65,7 @@ Roles que usa el sistema:
 
 **Operación (panel)**
 - Inicio con lo de hoy, próximos 7 días, pedidos por confirmar y cifras del mes; búsqueda rápida con Ctrl/⌘K.
+- Tema claro u oscuro con un botón en la barra superior; si la Dra. no elige, sigue al del sistema.
 - Agenda: horarios por sede, viajes a Iquique por temporadas y bloqueos. La Dra. es una sola: una cita ocupa su tiempo en todas las sedes.
 - Citas (por confirmar, próximas, pasadas) y calendario por sede.
 - Ficha de cada paciente con citas, sesiones, cotizaciones y alergias destacadas.
@@ -159,6 +160,7 @@ Las migraciones aplican claves foráneas y borrado en cascada. El correo de usua
 | Fotos de sesión JPG, PNG o WEBP, achicadas en el celular | El servidor acepta hasta 8 MB, pero la foto sale de 1600 px para pasar el límite de subida de PHP. |
 | Un solo candado de agenda (`agenda:reservar`) para la web y el panel | La Dra. es una sola: nadie toma un cupo entre la revisión y el guardado. |
 | Los precios viven en la base | La Dra. los edita en el panel y el sitio y la agenda leen los mismos. |
+| Colores como variables CSS (`--c-*`) | El tema oscuro del panel redefine las variables en `html.dark`; ninguna pantalla lleva colores propios del modo. |
 
 ## <img src="docs/readme/ic-stack.svg" width="24" height="24" alt=""> Stack
 
@@ -223,7 +225,7 @@ No hay pipeline de CI/CD ni configuración de producción en el repositorio. El 
 ## <img src="docs/readme/ic-estado.svg" width="24" height="24" alt=""> Estado y pendientes
 
 - **Estado:** demo funcional y completa en local: sitio, agenda web, panel por módulos y área de la paciente. Sin producción todavía.
-- **Última actualización:** 7 de diciembre de 2026 (agenda propia, panel rediseñado y precios desde la base).
+- **Última actualización:** 7 de diciembre de 2026 (agenda propia, panel rediseñado con tema oscuro y precios desde la base).
 - **Pendientes detectados:**
   - Las imágenes de sesiones se guardan en el **disco público**. Antes de un uso productivo debe revisarse el control de acceso a esos archivos.
   - Falta revisar la retención de datos clínicos y el cumplimiento normativo aplicable. El repositorio no documenta esa revisión.

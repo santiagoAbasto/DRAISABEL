@@ -58,7 +58,7 @@ export default function Show({ paciente: p }) {
 
             {p.alergias && (
                 <div role="alert" className="mb-6 flex gap-3 rounded-[1.25rem] bg-blush p-4 text-sm text-espresso shadow-well">
-                    <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0 text-[#b4493d]" />
+                    <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
                     <p>
                         <span className="font-medium">Alergias:</span> {p.alergias}
                     </p>

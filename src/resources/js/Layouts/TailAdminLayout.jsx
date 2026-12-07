@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import Icon from '@/Components/public/Icon';
 import Logo from '@/Components/public/Logo';
@@ -24,6 +24,18 @@ const nav = [
     },
     { label: 'Catálogo', items: [{ label: 'Tratamientos', icon: 'syringe', route: 'admin.tratamientos.index' }] },
 ];
+
+// Tema del panel: lo elegido por la Dra. o, si nunca eligió, el del sistema.
+// app.blade.php aplica lo mismo antes de pintar, para que no haya destello claro.
+const TEMA = 'panel-tema';
+const temaOscuro = () => {
+    try {
+        const t = localStorage.getItem(TEMA);
+        return t ? t === 'oscuro' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch {
+        return false;
+    }
+};
 
 const initials = (name = '') =>
     name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -149,7 +161,7 @@ function Toast({ flash }) {
                 role={shown.error ? 'alert' : 'status'}
                 className="porcelain animate-swap-in pointer-events-auto flex max-w-sm items-center gap-3 rounded-2xl py-3 pl-3 pr-2"
             >
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-espresso ${shown.error ? 'bg-blush text-[#b4493d]' : 'bg-sage/50'}`}>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-espresso ${shown.error ? 'bg-blush text-danger' : 'bg-sage/50'}`}>
                     <Icon name={shown.error ? 'info' : 'check'} className="h-4 w-4" />
                 </span>
                 <p className="text-sm text-espresso">{shown.text}</p>
@@ -198,6 +210,25 @@ export default function AdminLayout({ title, children }) {
         };
     }, [open]);
 
+    const [oscuro, setOscuro] = useState(temaOscuro);
+    // Antes de pintar; al salir del panel (cerrar sesión) el sitio público vuelve a claro.
+    useLayoutEffect(() => {
+        const html = document.documentElement;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        html.classList.toggle('dark', oscuro);
+        meta?.setAttribute('content', oscuro ? '#17110F' : '#FAF7F2');
+        return () => {
+            html.classList.remove('dark');
+            meta?.setAttribute('content', '#FAF7F2');
+        };
+    }, [oscuro]);
+    const cambiarTema = () => {
+        setOscuro(!oscuro);
+        try {
+            localStorage.setItem(TEMA, oscuro ? 'claro' : 'oscuro');
+        } catch {}
+    };
+
     const sidebarProps = { path, pendientes, user: auth?.user };
 
     return (
@@ -213,7 +244,7 @@ export default function AdminLayout({ title, children }) {
             <div className={`fixed inset-0 z-50 lg:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
                 <div
                     onClick={() => setOpen(false)}
-                    className={`absolute inset-0 bg-espresso/40 backdrop-blur-sm transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
+                    className={`absolute inset-0 bg-espresso/40 dark:bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
                 />
                 <aside
                     role="dialog"
@@ -241,7 +272,7 @@ export default function AdminLayout({ title, children }) {
                             {pendientes > 0 && <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-gold ring-2 ring-ivory" />}
                         </button>
                         <Link href={route('admin.dashboard')} className="hidden shrink-0 sm:block lg:hidden" aria-label="Inicio del panel">
-                            <Logo variant="mark" tone="dark" className="h-8 w-auto" />
+                            <Logo variant="mark" tone={oscuro ? 'light' : 'dark'} className="h-8 w-auto" />
                         </Link>
                         <button
                             type="button"
@@ -250,7 +281,7 @@ export default function AdminLayout({ title, children }) {
                         >
                             <Icon name="search" className="h-4 w-4 shrink-0" />
                             <span className="flex-1 truncate">Buscar paciente o acción</span>
-                            <kbd className="hidden rounded-md bg-white/80 px-1.5 py-0.5 text-[0.7rem] shadow-sm sm:block">{atajo}</kbd>
+                            <kbd className="hidden rounded-md bg-porcelain/80 px-1.5 py-0.5 text-[0.7rem] shadow-sm sm:block">{atajo}</kbd>
                         </button>
                         <div className="ml-auto flex shrink-0 items-center gap-2">
                             {pendientes > 0 && (
@@ -262,6 +293,15 @@ export default function AdminLayout({ title, children }) {
                                     {pendientes} por confirmar
                                 </Link>
                             )}
+                            <button
+                                type="button"
+                                onClick={cambiarTema}
+                                aria-label={oscuro ? 'Usar tema claro' : 'Usar tema oscuro'}
+                                title={oscuro ? 'Usar tema claro' : 'Usar tema oscuro'}
+                                className="btn-secondary grid h-10 w-10 place-items-center rounded-full"
+                            >
+                                <Icon name={oscuro ? 'sun' : 'moon'} className="h-[1.1rem] w-[1.1rem]" />
+                            </button>
                             <Link
                                 href={route('admin.citas.create')}
                                 className="btn-primary inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium sm:px-4"

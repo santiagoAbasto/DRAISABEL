@@ -15,6 +15,8 @@
 
         <!-- El reveal solo se activa cuando hay JS (evita contenido invisible sin JS) -->
         <script>document.documentElement.classList.add('js-reveal');</script>
+        <!-- Tema oscuro del panel antes de pintar (misma regla que AdminLayout) -->
+        <script>try{var t=localStorage.getItem('panel-tema');if(location.pathname.indexOf('/admin')===0&&(t?t==='oscuro':matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');document.querySelector('meta[name="theme-color"]').setAttribute('content','#17110F')}}catch(e){}</script>
 
         <!-- Scripts -->
         @routes

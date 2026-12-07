@@ -50,7 +50,7 @@ function DayPicker({ value, onChange, error }) {
                     </button>
                 ))}
             </div>
-            {error && <p className="mt-1.5 text-sm text-[#b4493d]">{error}</p>}
+            {error && <p className="mt-1.5 text-sm text-danger">{error}</p>}
         </fieldset>
     );
 }
@@ -90,7 +90,7 @@ function HorarioSede({ sede, horarios }) {
                                                     quitar(route('admin.agenda.horarios.destroy', h.id), `¿Quitar el horario del ${nombre.toLowerCase()} ${hhmm(h.desde)}–${hhmm(h.hasta)}?`)
                                                 }
                                                 aria-label={`Quitar ${nombre} ${hhmm(h.desde)} a ${hhmm(h.hasta)}`}
-                                                className="grid h-6 w-6 place-items-center rounded-full text-cocoa hover:bg-white/70 hover:text-[#b4493d]"
+                                                className="grid h-6 w-6 place-items-center rounded-full text-cocoa hover:bg-porcelain/70 hover:text-danger"
                                             >
                                                 <Icon name="close" className="h-3.5 w-3.5" />
                                             </button>
@@ -164,7 +164,7 @@ function Viajes({ temporadas, viajeSedes }) {
                                     type="button"
                                     onClick={() => quitar(route('admin.agenda.temporadas.destroy', t.id), '¿Quitar este viaje? Cochabamba volverá a ofrecer esos días.')}
                                     aria-label="Quitar viaje"
-                                    className="grid h-9 w-9 place-items-center rounded-full text-ink-muted hover:bg-[#b4493d]/10 hover:text-[#b4493d]"
+                                    className="grid h-9 w-9 place-items-center rounded-full text-ink-muted hover:bg-danger/10 hover:text-danger"
                                 >
                                     <Icon name="trash" className="h-4 w-4" />
                                 </button>
@@ -252,7 +252,7 @@ function Bloqueos({ bloqueos, sedeKeys }) {
                                 type="button"
                                 onClick={() => quitar(route('admin.agenda.bloqueos.destroy', b.id), '¿Quitar este bloqueo? Esas horas vuelven a ofrecerse en la web.')}
                                 aria-label="Quitar bloqueo"
-                                className="grid h-9 w-9 place-items-center rounded-full text-ink-muted hover:bg-[#b4493d]/10 hover:text-[#b4493d]"
+                                className="grid h-9 w-9 place-items-center rounded-full text-ink-muted hover:bg-danger/10 hover:text-danger"
                             >
                                 <Icon name="trash" className="h-4 w-4" />
                             </button>
@@ -302,7 +302,7 @@ function Resumen({ resumen, sedeKeys }) {
                 <table className="w-full min-w-[46rem] border-separate border-spacing-1 text-center text-sm">
                     <thead>
                         <tr>
-                            <th className="sticky left-0 z-10 w-28 bg-[#fdfaf6] text-left font-normal text-ink-muted"><span className="sr-only">Sede</span></th>
+                            <th className="sticky left-0 z-10 w-28 bg-[#fdfaf6] dark:bg-[#211916] text-left font-normal text-ink-muted"><span className="sr-only">Sede</span></th>
                             {fechas.map((f) => {
                                 const finde = [0, 6].includes(new Date(`${f}T12:00:00`).getDay());
                                 return (
@@ -317,7 +317,7 @@ function Resumen({ resumen, sedeKeys }) {
                     <tbody>
                         {sedeKeys.map((s) => (
                             <tr key={s}>
-                                <th scope="row" className="sticky left-0 z-10 bg-[#fdfaf6] pr-2 text-left font-medium text-espresso">{nombres[s] ?? s}</th>
+                                <th scope="row" className="sticky left-0 z-10 bg-[#fdfaf6] dark:bg-[#211916] pr-2 text-left font-medium text-espresso">{nombres[s] ?? s}</th>
                                 {fechas.map((f) => {
                                     const n = resumen[s]?.[f] ?? 0;
                                     return (

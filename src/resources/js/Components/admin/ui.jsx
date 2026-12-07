@@ -203,7 +203,7 @@ export function Segmented({ label, ariaLabel, value, onChange, options }) {
 export function RowAction({ href, onClick, icon, label, danger = false }) {
     // En tabla (xl+) solo el icono, con tooltip; en las tarjetas del celular, icono y texto.
     const cls = `inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm transition-colors xl:w-9 xl:justify-center xl:px-0 ${
-        danger ? 'text-[#b4493d] hover:bg-[#b4493d]/10' : 'text-cocoa hover:bg-champagne/40 hover:text-espresso'
+        danger ? 'text-danger hover:bg-danger/10' : 'text-cocoa hover:bg-champagne/40 hover:text-espresso'
     }`;
     const inner = (
         <>

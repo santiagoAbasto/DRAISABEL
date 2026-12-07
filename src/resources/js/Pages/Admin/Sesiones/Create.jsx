@@ -57,9 +57,9 @@ function Foto({ id, label, file, onChange, error }) {
                 <input id={id} type="file" accept="image/*" onChange={elegir} className="sr-only" />
             </label>
             {file && (
-                <button type="button" onClick={() => onChange(null)} className="mt-1.5 text-sm text-[#b4493d] hover:underline">Quitar foto</button>
+                <button type="button" onClick={() => onChange(null)} className="mt-1.5 text-sm text-danger hover:underline">Quitar foto</button>
             )}
-            {error && <p className="mt-1.5 text-sm text-[#b4493d]">{error}</p>}
+            {error && <p className="mt-1.5 text-sm text-danger">{error}</p>}
         </div>
     );
 }

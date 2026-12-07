@@ -88,7 +88,7 @@ export default function Index({ pacientes }) {
                             value={q}
                             onChange={(e) => setQ(e.target.value)}
                             placeholder="Nombre, CI o teléfono"
-                            className="w-full rounded-full border-0 bg-mist/60 py-2.5 pl-10 pr-4 text-sm text-espresso shadow-well placeholder:text-ink-muted focus:bg-white focus:ring-2 focus:ring-gold/80"
+                            className="w-full rounded-full border-0 bg-mist/60 py-2.5 pl-10 pr-4 text-sm text-espresso shadow-well placeholder:text-ink-muted focus:bg-porcelain focus:ring-2 focus:ring-gold/80"
                         />
                     </label>
                 </div>

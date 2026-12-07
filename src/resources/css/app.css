@@ -50,6 +50,60 @@
     --z-toast: 90;
 }
 
+/*
+| Canales RGB de los colores de Tailwind (tailwind.config.js) y sombras por tema.
+| Tema claro por defecto. Dentro de .porcelain-dark el tema oscuro vuelve a los
+| valores claros: esas bandas ya son oscuras y su texto ivory debe seguir claro.
+*/
+:root,
+html.dark .porcelain-dark {
+    --c-ivory: 250 247 242;
+    --c-porcelain: 255 253 252;
+    --c-champagne: 232 214 195;
+    --c-nude: 215 183 168;
+    --c-blush: 243 221 214;
+    --c-cocoa: 110 81 71;
+    --c-espresso: 44 33 30;
+    --c-sage: 184 198 177;
+    --c-gold: 200 164 106;
+    --c-mist: 238 233 227;
+    --c-ink: 44 33 30;
+    --c-ink-soft: 110 81 71;
+    --c-ink-muted: 117 96 90;
+    --c-danger: 180 73 61;
+
+    --sh-soft: 0 1px 2px rgba(44, 33, 30, 0.05), 0 10px 20px -8px rgba(44, 33, 30, 0.12), 0 36px 72px -28px rgba(44, 33, 30, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --sh-card: 0 1px 1px rgba(44, 33, 30, 0.04), 0 3px 6px -2px rgba(44, 33, 30, 0.08), 0 16px 32px -14px rgba(44, 33, 30, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --sh-lift: 0 2px 4px rgba(44, 33, 30, 0.06), 0 20px 40px -16px rgba(44, 33, 30, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --sh-well: inset 0 2px 4px rgba(44, 33, 30, 0.08), inset 0 0 0 1px rgba(110, 81, 71, 0.12), 0 1px 0 rgba(255, 255, 255, 0.9);
+    --sh-glow: 0 0 80px rgba(215, 183, 168, 0.32);
+}
+
+/* Tema oscuro del panel: porcelana de noche, cálida, nunca gris neutro. */
+html.dark {
+    color-scheme: dark;
+    --c-ivory: 23 17 15; /* fondo de página */
+    --c-porcelain: 48 38 34; /* superficie elevada (campo enfocado, botones de cantidad) */
+    --c-champagne: 92 72 60;
+    --c-nude: 138 106 94;
+    --c-blush: 84 52 48;
+    --c-cocoa: 212 182 165;
+    --c-espresso: 243 235 228; /* texto principal */
+    --c-sage: 104 125 96;
+    --c-gold: 205 170 112;
+    --c-mist: 15 10 9; /* rieles y campos hundidos */
+    --c-ink: 243 235 228;
+    --c-ink-soft: 205 185 173;
+    --c-ink-muted: 168 149 139;
+    --c-danger: 232 140 126;
+
+    --sh-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 20px -8px rgba(0, 0, 0, 0.4), 0 36px 72px -28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --sh-card: 0 1px 1px rgba(0, 0, 0, 0.25), 0 3px 6px -2px rgba(0, 0, 0, 0.3), 0 16px 32px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --sh-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 20px 40px -16px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --sh-well: inset 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 0 rgba(255, 255, 255, 0.04);
+    --sh-glow: 0 0 80px rgba(200, 164, 106, 0.12);
+}
+
 @layer base {
     html {
         scroll-behavior: smooth;
@@ -83,6 +137,11 @@
         outline: 2px solid var(--gold);
         outline-offset: 3px;
         border-radius: 4px;
+    }
+
+    html.dark body {
+        background-color: rgb(var(--c-ivory));
+        color: rgb(var(--c-ink));
     }
 
     ::selection {
@@ -230,6 +289,64 @@
     .btn-light-outline:active {
         transform: translateY(1px);
         filter: brightness(0.97);
+    }
+
+    /* Superficies y botones en el tema oscuro del panel. */
+    html.dark .porcelain {
+        background:
+            linear-gradient(180deg, #261d1a 0%, #1f1815 100%) padding-box,
+            linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)) border-box;
+        box-shadow:
+            0 1px 1px rgba(0, 0, 0, 0.3),
+            0 4px 8px -3px rgba(0, 0, 0, 0.35),
+            0 22px 44px -20px rgba(0, 0, 0, 0.7);
+    }
+    html.dark .porcelain-dark {
+        background:
+            radial-gradient(120% 80% at 50% 0%, rgba(200, 164, 106, 0.1), transparent 60%),
+            linear-gradient(180deg, #33261f 0%, #241a16 100%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            0 24px 48px -20px rgba(0, 0, 0, 0.7);
+    }
+    html.dark .medallion {
+        background: radial-gradient(120% 120% at 30% 20%, #3f312a 0%, #2b211c 60%, #1f1714 100%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.12),
+            inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+            0 1px 2px rgba(0, 0, 0, 0.3),
+            0 8px 18px -8px rgba(0, 0, 0, 0.6);
+        color: rgb(var(--c-cocoa));
+    }
+    /* La acción principal se invierte: porcelana clara sobre la noche. */
+    html.dark .btn-primary {
+        color: #2c211e;
+        background: linear-gradient(180deg, #fbf6f0 0%, #e9ddd0 100%);
+        box-shadow:
+            inset 0 1px 0 #ffffff,
+            inset 0 -1px 0 rgba(110, 81, 71, 0.25),
+            0 1px 2px rgba(0, 0, 0, 0.4),
+            0 10px 22px -10px rgba(0, 0, 0, 0.7);
+    }
+    html.dark .btn-primary:hover {
+        background: linear-gradient(180deg, #ffffff 0%, #f1e7dc 100%);
+    }
+    html.dark .btn-secondary {
+        color: #f3ebe4;
+        background: linear-gradient(180deg, #3a2d27 0%, #2a201c 100%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.09),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+            0 1px 2px rgba(0, 0, 0, 0.35),
+            0 8px 18px -10px rgba(0, 0, 0, 0.7);
+    }
+    html.dark .btn-secondary:hover {
+        background: linear-gradient(180deg, #45362f 0%, #30251f 100%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.12),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+            0 2px 4px rgba(0, 0, 0, 0.35),
+            0 14px 26px -12px rgba(0, 0, 0, 0.75);
     }
 
     /* Zonas del mapa facial: el halo crece al pasar o enfocar. */
@@ -466,21 +583,21 @@ html.js-reveal [data-reveal] {
 
 /* FullCalendar con la paleta de porcelana (panel de la Dra.). */
 .fc-porcelain {
-    --fc-border-color: rgba(110, 81, 71, 0.12);
-    --fc-today-bg-color: rgba(232, 214, 195, 0.28);
-    --fc-now-indicator-color: #c8a46a;
+    --fc-border-color: rgb(var(--c-cocoa) / 0.12);
+    --fc-today-bg-color: rgb(var(--c-champagne) / 0.28);
+    --fc-now-indicator-color: rgb(var(--c-gold));
     --fc-page-bg-color: transparent;
-    --fc-neutral-bg-color: rgba(238, 233, 227, 0.6);
+    --fc-neutral-bg-color: rgb(var(--c-mist) / 0.6);
     --fc-bg-event-opacity: 0.45;
-    --fc-button-text-color: #2c211e;
-    --fc-button-bg-color: #ffffff;
-    --fc-button-border-color: rgba(110, 81, 71, 0.18);
-    --fc-button-hover-bg-color: #fbf6f0;
-    --fc-button-hover-border-color: rgba(110, 81, 71, 0.28);
-    --fc-button-active-bg-color: #2c211e;
-    --fc-button-active-border-color: #2c211e;
+    --fc-button-text-color: rgb(var(--c-espresso));
+    --fc-button-bg-color: rgb(var(--c-porcelain));
+    --fc-button-border-color: rgb(var(--c-cocoa) / 0.18);
+    --fc-button-hover-bg-color: rgb(var(--c-champagne) / 0.3);
+    --fc-button-hover-border-color: rgb(var(--c-cocoa) / 0.28);
+    --fc-button-active-bg-color: rgb(var(--c-espresso));
+    --fc-button-active-border-color: rgb(var(--c-espresso));
     font-size: 0.875rem;
-    color: #2c211e;
+    color: rgb(var(--c-ink));
 }
 .fc-porcelain .fc-toolbar-title {
     font-family: 'Cormorant Garamond', ui-serif, Georgia, serif;
@@ -499,7 +616,7 @@ html.js-reveal [data-reveal] {
 }
 .fc-porcelain .fc-button-primary:not(:disabled).fc-button-active,
 .fc-porcelain .fc-button-primary:not(:disabled):active {
-    color: #faf7f2;
+    color: rgb(var(--c-ivory));
 }
 .fc-porcelain .fc-button:focus-visible {
     box-shadow: 0 0 0 3px rgba(200, 164, 106, 0.5);
@@ -512,12 +629,12 @@ html.js-reveal [data-reveal] {
 }
 .fc-porcelain .fc-col-header-cell-cushion,
 .fc-porcelain .fc-daygrid-day-number {
-    color: #75605a;
+    color: rgb(var(--c-ink-muted));
     font-weight: 500;
     text-transform: capitalize;
 }
 .fc-porcelain .fc-timegrid-slot-label {
-    color: #75605a;
+    color: rgb(var(--c-ink-muted));
     font-variant-numeric: tabular-nums;
 }
 .fc-porcelain .fc-event {
@@ -527,7 +644,7 @@ html.js-reveal [data-reveal] {
     box-shadow: 0 4px 10px -6px rgba(44, 33, 30, 0.5);
 }
 .fc-porcelain .fc-bg-event .fc-event-title {
-    color: #2c211e;
+    color: rgb(var(--c-ink));
     font-style: normal;
     font-size: 0.75rem;
 }

@@ -69,15 +69,15 @@ export default function Create({ pacientes, tratamientos }) {
                                             <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
                                                 <p className="font-medium text-espresso sm:truncate">{t?.nombre}</p>
                                                 <p className="text-xs text-ink-muted">{bs(t?.precio)} c/u</p>
-                                                {errors[`tratamientos.${i}.id`] && <p className="text-xs text-[#b4493d]">{errors[`tratamientos.${i}.id`]}</p>}
+                                                {errors[`tratamientos.${i}.id`] && <p className="text-xs text-danger">{errors[`tratamientos.${i}.id`]}</p>}
                                             </div>
                                             <div className="flex items-center gap-1 rounded-full bg-mist/70 p-1 shadow-well" role="group" aria-label={`Cantidad de ${t?.nombre}`}>
-                                                <button type="button" onClick={() => cantidad(l.id, l.cantidad - 1)} aria-label="Una menos" className="grid h-8 w-8 place-items-center rounded-full hover:bg-white"><Icon name="minus" className="h-4 w-4" /></button>
+                                                <button type="button" onClick={() => cantidad(l.id, l.cantidad - 1)} aria-label="Una menos" className="grid h-8 w-8 place-items-center rounded-full hover:bg-porcelain"><Icon name="minus" className="h-4 w-4" /></button>
                                                 <span className="w-7 text-center text-sm font-medium tabular-nums" aria-live="polite">{l.cantidad}</span>
-                                                <button type="button" onClick={() => cantidad(l.id, l.cantidad + 1)} aria-label="Una más" className="grid h-8 w-8 place-items-center rounded-full hover:bg-white"><Icon name="plus" className="h-4 w-4" /></button>
+                                                <button type="button" onClick={() => cantidad(l.id, l.cantidad + 1)} aria-label="Una más" className="grid h-8 w-8 place-items-center rounded-full hover:bg-porcelain"><Icon name="plus" className="h-4 w-4" /></button>
                                             </div>
                                             <span className="ml-auto w-24 text-right font-medium tabular-nums text-espresso">{bs(Number(t?.precio ?? 0) * l.cantidad)}</span>
-                                            <button type="button" onClick={() => quitar(l.id)} aria-label={`Quitar ${t?.nombre}`} className="grid h-9 w-9 place-items-center rounded-full text-ink-muted hover:bg-[#b4493d]/10 hover:text-[#b4493d]">
+                                            <button type="button" onClick={() => quitar(l.id)} aria-label={`Quitar ${t?.nombre}`} className="grid h-9 w-9 place-items-center rounded-full text-ink-muted hover:bg-danger/10 hover:text-danger">
                                                 <Icon name="trash" className="h-4 w-4" />
                                             </button>
                                         </li>

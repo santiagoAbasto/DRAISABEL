@@ -80,7 +80,7 @@ export default function Index({ tratamientos }) {
                             value={q}
                             onChange={(e) => setQ(e.target.value)}
                             placeholder="Buscar por nombre"
-                            className="w-full rounded-full border-0 bg-mist/60 py-2.5 pl-10 pr-4 text-sm text-espresso shadow-well placeholder:text-ink-muted focus:bg-white focus:ring-2 focus:ring-gold/80"
+                            className="w-full rounded-full border-0 bg-mist/60 py-2.5 pl-10 pr-4 text-sm text-espresso shadow-well placeholder:text-ink-muted focus:bg-porcelain focus:ring-2 focus:ring-gold/80"
                         />
                     </label>
                     <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filtrar por categoría">
