@@ -16,12 +16,14 @@ export default function Login({ status, canResetPassword }) {
         post(route('login'), { onFinish: () => reset('password') });
     };
 
-    // Acceso demo solo en desarrollo: el build de producción elimina esta rama y las credenciales.
-    const fillDemo = import.meta.env.DEV
+    // Acceso demo solo en desarrollo y solo si src/.env define VITE_DEMO_EMAIL y VITE_DEMO_PASSWORD
+    // (nunca en el código: el repo es público). El build de producción elimina esta rama.
+    const demo = import.meta.env.DEV && import.meta.env.VITE_DEMO_EMAIL && import.meta.env.VITE_DEMO_PASSWORD;
+    const fillDemo = demo
         ? () =>
               setData({
-                  email: 'draisabelpierola@admin.com',
-                  password: 'CARLU2025',
+                  email: import.meta.env.VITE_DEMO_EMAIL,
+                  password: import.meta.env.VITE_DEMO_PASSWORD,
                   remember: true,
               })
         : null;

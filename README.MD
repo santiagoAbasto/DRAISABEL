@@ -124,7 +124,7 @@ sequenceDiagram
     participant L as Laravel
     participant DB as PostgreSQL
     AD->>L: Registra sesión del tratamiento de la cita
-    L->>L: Valida tipo (JPG, JPEG, PNG) y tamaño (2 MB)
+    L->>L: Valida tipo (JPG, PNG, WEBP) y tamaño (el celular la achica antes)
     L->>DB: Guarda la sesión y las rutas de imágenes
     L-->>AD: Sesión visible en la ficha del paciente
 ```
@@ -143,6 +143,8 @@ erDiagram
     TRATAMIENTO ||--o{ COTIZACIONTRATAMIENTO : aparece_en
 ```
 
+La agenda suma tres tablas sin claves hacia las demás: `horarios` (por sede y día), `temporadas` (viajes con fechas) y `bloqueos`. `tratamientos.seccion_web` indica en qué ficha del sitio aparece cada precio.
+
 Las migraciones aplican claves foráneas y borrado en cascada. El correo de usuario es único. Precios y totales usan decimal `10,2`. La tabla `cotizacion_tratamiento` guarda `cantidad` y `subtotal`. No hay transacciones explícitas, auditoría de cambios ni aislamiento multi-tenant.
 
 ## <img src="docs/readme/ic-criterios.svg" width="24" height="24" alt=""> Criterios y decisiones
@@ -154,7 +156,9 @@ Las migraciones aplican claves foráneas y borrado en cascada. El correo de usua
 | Código montado desde `src/` en Docker, dependencias en volúmenes | Los cambios locales aplican sin copias intermedias y sin sincronizar `vendor` ni `node_modules`. |
 | PostgreSQL 16 en Docker | Base relacional con claves foráneas y decimales precisos para precios. |
 | MailHog en desarrollo | Los correos de cotización se ven en local sin enviar nada a pacientes reales. |
-| Límite de 2 MB y tipos JPG/PNG en las imágenes de sesión | Acota el tamaño de los archivos guardados y evita formatos no previstos. |
+| Fotos de sesión JPG, PNG o WEBP, achicadas en el celular | El servidor acepta hasta 8 MB, pero la foto sale de 1600 px para pasar el límite de subida de PHP. |
+| Un solo candado de agenda (`agenda:reservar`) para la web y el panel | La Dra. es una sola: nadie toma un cupo entre la revisión y el guardado. |
+| Los precios viven en la base | La Dra. los edita en el panel y el sitio y la agenda leen los mismos. |
 
 ## <img src="docs/readme/ic-stack.svg" width="24" height="24" alt=""> Stack
 
@@ -173,18 +177,19 @@ Las migraciones aplican claves foráneas y borrado en cascada. El correo de usua
 
 ```text
 src/app/
-├── Http/Controllers/   pacientes, tratamientos, citas, sesiones, cotizaciones y perfil
+├── Http/Controllers/   Admin/ (panel por módulos), ReservaController (/agendar), ClienteController, perfil
 ├── Http/Middleware/    control de acceso por rol (admin, cliente)
 ├── Http/Requests/      validación de formularios
-├── Mail/               CotizacionMail y correo de prueba
-└── Models/             User, Paciente, Tratamiento, Cita, Sesion, Cotizacion
+├── Mail/               CotizacionMail
+├── Services/           Disponibilidad (motor de cupos)
+└── Models/             User, Paciente, Tratamiento, Cita, Sesion, Cotizacion, Horario, Temporada, Bloqueo
 src/resources/          páginas React, vistas Blade para PDF y correos
 src/routes/             web.php, auth.php, console.php
 src/database/           migraciones, factories y seeders
-src/tests/              Feature (autenticación, perfil) y Unit
+src/tests/              Feature (agenda, reservas, panel, área de la paciente, autenticación) y Unit
 docker/                 app.Dockerfile, entrypoint y configuración de Nginx
 docker-compose.yml      servicios app, vite, nginx, db y mailhog
-docs/readme/            assets de este README (SVG)
+docs/                   PLAN-AGENDA-WHATSAPP.md (etapas) y assets del README
 ```
 
 El código de Laravel vive en `src/`. La raíz del repositorio contiene la orquestación de Docker.
@@ -207,9 +212,9 @@ Variables de entorno: definidas en `src/.env` (no versionado). Los valores reale
 ## <img src="docs/readme/ic-pruebas.svg" width="24" height="24" alt=""> Pruebas y calidad
 
 - PHPUnit con suites `Unit` y `Feature`, sobre SQLite en memoria, mailer `array` y cola síncrona.
-- Pruebas existentes: login, registro, logout, recuperación de contraseña, verificación de correo y perfil.
+- Pruebas existentes: motor de disponibilidad, reservas web, horarios y viajes, panel (búsqueda, cotizaciones, borrados), precios de la web, área de la paciente, autenticación y perfil.
 - Comando: `docker compose exec app php artisan test`.
-- No se ejecutaron pruebas en esta documentación. Laravel Pint está declarado, pero no hay script de lint ni CI versionado.
+- Al 7 de diciembre de 2026: 48 pruebas en verde. Laravel Pint está declarado, pero no hay script de lint ni CI versionado.
 
 ## <img src="docs/readme/ic-despliegue.svg" width="24" height="24" alt=""> Despliegue
 
@@ -217,12 +222,13 @@ No hay pipeline de CI/CD ni configuración de producción en el repositorio. El 
 
 ## <img src="docs/readme/ic-estado.svg" width="24" height="24" alt=""> Estado y pendientes
 
-- **Estado:** demo funcional, con módulos administrativos, persistencia y configuración local con Docker.
-- **Último commit:** 14 de junio de 2026 (`VERSION 1.2.2`, con cambios en el hero del sitio público y el chat de WhatsApp).
+- **Estado:** demo funcional y completa en local: sitio, agenda web, panel por módulos y área de la paciente. Sin producción todavía.
+- **Última actualización:** 7 de diciembre de 2026 (agenda propia, panel rediseñado y precios desde la base).
 - **Pendientes detectados:**
   - Las imágenes de sesiones se guardan en el **disco público**. Antes de un uso productivo debe revisarse el control de acceso a esos archivos.
   - Falta revisar la retención de datos clínicos y el cumplimiento normativo aplicable. El repositorio no documenta esa revisión.
-  - No hay transacciones explícitas, auditoría de cambios ni CI.
+  - No hay auditoría de cambios ni CI (la cotización sí se guarda en una transacción).
+  - Bot de WhatsApp y conexión con CalendarioW: etapas 3 a 6 de `docs/PLAN-AGENDA-WHATSAPP.md`.
   - Los perfiles de Cloudflare Tunnel son para compartir el entorno, no para producción.
 
 ## <img src="docs/readme/ic-licencia.svg" width="24" height="24" alt=""> Licencia y autoría

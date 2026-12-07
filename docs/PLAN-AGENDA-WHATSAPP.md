@@ -16,6 +16,8 @@ Fecha: 2026-12-05 · Estado: **decisiones aprobadas; adelanto de la etapa 2 hech
 - El panel tampoco deja cruzar dos citas de la Dra. al agendar a mano.
 - Pruebas: `DisponibilidadTest`, `ReservaTest`, `AgendaAdminTest`.
 
+**Cableado (2026-12-07):** precios del sitio desde la BD (`tratamientos.seccion_web`), área de la paciente con sus citas, sesiones y cotizaciones (PDF), una paciente con cuenta reserva a su propia ficha, y el panel usa el mismo candado `agenda:reservar` que la web. Diagramas en `cerebro/` (fuera del repo).
+
 Falta de la Dra.: horario real de Iquique, fechas de viajes y duración real de cada tratamiento (hoy 60 min por defecto, evaluación 30).
 
 ## Decisiones tomadas (2026-12-05)
@@ -31,7 +33,7 @@ Falta de la Dra.: horario real de Iquique, fechas de viajes y duración real de 
 
 - Modelos `Paciente`, `Cita`, `Sesion`, `Tratamiento`, `Cotizacion` y el admin (`/admin/citas`, `/admin/citas-calendario`).
 - `citas`: paciente, tratamiento, profesional, sala, `fecha_hora`, estado (`pendiente|confirmada|cancelada`).
-- Lista real de 27 tratamientos y precios: `src/resources/js/data/precios.json` (la usan el sitio y `TratamientoSeeder`).
+- Lista real de 27 tratamientos y precios en la tabla `tratamientos`: la Dra. los edita en el panel y el sitio y `/agendar` los leen con `Tratamiento::paraWeb()`. `src/resources/js/data/precios.json` solo es la lista inicial del seeder.
 - Preguntas frecuentes reales en `src/resources/js/data/content.js` y las sedes en `site.js`: el bot responde desde esos mismos datos.
 
 ## Arquitectura

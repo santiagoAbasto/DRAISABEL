@@ -15,15 +15,13 @@ class DatabaseSeeder extends Seeder
         // Si deseas crear usuarios de prueba con factory, descomenta esto:
         // User::factory(10)->create();
 
-        // Crea o actualiza un usuario de prueba para que el seeder sea idempotente
-        User::updateOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => bcrypt('password'),
-                'role' => 'admin',
-            ]
-        );
+        // Usuario de prueba con contraseña conocida: solo en local, nunca en un servidor.
+        if (app()->environment('local')) {
+            User::updateOrCreate(
+                ['email' => 'test@example.com'],
+                ['name' => 'Test User', 'password' => bcrypt('password'), 'role' => 'admin'],
+            );
+        }
 
         // Llamar a otros seeders
         $this->call([
