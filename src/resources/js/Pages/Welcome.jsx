@@ -12,9 +12,9 @@ import LocationSection from '@/Components/public/sections/LocationSection';
 import FinalCTA from '@/Components/public/sections/FinalCTA';
 import { site } from '@/data/site';
 
-const SEO_TITLE = 'Dra. Isabel Piérola | Medicina Estética Avanzada';
+const SEO_TITLE = `${site.name} | ${site.role}`;
 const SEO_DESCRIPTION =
-    'Tratamientos médico-estéticos personalizados para realzar tu belleza natural con respaldo médico, seguridad y resultados armónicos. Atención en Bolivia y Chile.';
+    'Medicina estética inyectable y antienvejecimiento: botox, rellenos, bioestimuladores y medicina regenerativa. Consultas en Cochabamba (Bolivia) e Iquique (Chile).';
 
 const clinicSchema = {
     '@context': 'https://schema.org',
@@ -22,8 +22,8 @@ const clinicSchema = {
     name: site.name,
     description: SEO_DESCRIPTION,
     medicalSpecialty: 'Dermatology',
-    url: site.social.website,
-    sameAs: [site.social.instagram],
+    sameAs: Object.values(site.social),
+    telephone: `+${site.whatsapp.number}`,
     areaServed: site.locations
         .filter((l) => l.active)
         .map((l) => ({ '@type': 'City', name: `${l.city}, ${l.country}` })),
@@ -32,7 +32,7 @@ const clinicSchema = {
 export default function Welcome({ auth }) {
     return (
         <PublicLayout auth={auth}>
-            <Head title="Medicina Estética Avanzada">
+            <Head title={site.role}>
                 <meta name="description" content={SEO_DESCRIPTION} />
                 <meta property="og:type" content="website" />
                 <meta property="og:title" content={SEO_TITLE} />

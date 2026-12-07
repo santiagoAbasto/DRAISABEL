@@ -12,7 +12,7 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
-    port: 5174,
+    port: 5175, // 5174 es de Apple Boss; docker-compose expone 5175
     strictPort: true,
     hmr: {
       host: 'localhost', // Si usas IP externa, reemplaza aquí

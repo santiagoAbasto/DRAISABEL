@@ -17,10 +17,25 @@ class Tratamiento extends Model
     protected $fillable = [
         'nombre',
         'categoria',
+        'seccion_web',
         'precio',
         'cantidad_sesiones',
+        'duracion_min',
         'observaciones',
     ];
+
+    /** Líneas de precio del sitio público, con la forma de precios.json (las edita el panel). */
+    public static function paraWeb(): array
+    {
+        return static::whereNotNull('seccion_web')->orderBy('id')->get()
+            ->map(fn (self $t) => [
+                'tratamiento' => $t->seccion_web,
+                'categoria' => $t->categoria,
+                'nombre' => $t->nombre,
+                'precio' => (float) $t->precio,
+                'sesiones' => $t->cantidad_sesiones,
+            ])->all();
+    }
 
     /**
      * Relación muchos a muchos con cotizaciones.

@@ -7,7 +7,7 @@ export default function PublicFooter() {
     const year = new Date().getFullYear();
 
     return (
-        <footer className="relative overflow-hidden bg-espresso text-ivory">
+        <footer className="porcelain-dark relative overflow-hidden text-ivory">
             <div className="halo-skin pointer-events-none absolute -right-32 -top-32 h-96 w-96 opacity-30" />
 
             <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
@@ -24,15 +24,22 @@ export default function PublicFooter() {
                             evaluación médica.
                         </p>
                         <div className="mt-6 flex items-center gap-3">
-                            <a
-                                href={site.social.instagram}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Instagram"
-                                className="grid h-11 w-11 place-items-center rounded-full ring-1 ring-ivory/20 transition-colors hover:bg-ivory/10"
-                            >
-                                <Icon name="instagram" className="h-5 w-5" />
-                            </a>
+                            {[
+                                ['instagram', 'Instagram'],
+                                ['facebook', 'Facebook'],
+                                ['tiktok', 'TikTok'],
+                            ].map(([key, label]) => (
+                                <a
+                                    key={key}
+                                    href={site.social[key]}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={label}
+                                    className="grid h-11 w-11 place-items-center rounded-full ring-1 ring-ivory/20 transition-colors hover:bg-ivory/10"
+                                >
+                                    <Icon name={key} className="h-5 w-5" />
+                                </a>
+                            ))}
                             <a
                                 href={whatsappLink()}
                                 target="_blank"
@@ -47,7 +54,7 @@ export default function PublicFooter() {
 
                     {/* Navegación */}
                     <nav aria-label="Footer">
-                        <h3 className="text-xs font-semibold uppercase tracking-label text-ivory/50">
+                        <h3 className="text-sm font-medium text-gold">
                             Explorar
                         </h3>
                         <ul className="mt-5 space-y-3">
@@ -74,7 +81,7 @@ export default function PublicFooter() {
 
                     {/* Sedes */}
                     <div>
-                        <h3 className="text-xs font-semibold uppercase tracking-label text-ivory/50">
+                        <h3 className="text-sm font-medium text-gold">
                             Sedes
                         </h3>
                         <ul className="mt-5 space-y-5">
@@ -89,6 +96,7 @@ export default function PublicFooter() {
                                             />
                                             {loc.country} · {loc.city}
                                         </p>
+                                        <p className="mt-1 text-ivory/60">{loc.address}</p>
                                         <p className="mt-1 text-ivory/60">{loc.hours}</p>
                                     </li>
                                 ))}

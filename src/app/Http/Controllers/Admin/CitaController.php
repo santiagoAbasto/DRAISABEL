@@ -14,13 +14,22 @@ class CitaController extends Controller
     /**
      * Listar todas las citas.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $citas = Cita::with(['paciente', 'tratamiento'])
-                     ->orderBy('fecha_hora')
-                     ->get();
+        $vista = in_array($request->query('vista'), ['proximas', 'pendientes', 'pasadas', 'todas'], true)
+            ? $request->query('vista') : 'proximas';
+        // fecha_hora es hora local sin zona: se compara con el inicio del día local.
+        $hoy = now(config('agenda.sedes.cochabamba.tz'))->toDateString();
 
-        return Inertia::render('Admin/Citas/Index', compact('citas'));
+        $citas = Cita::with(['paciente', 'tratamiento'])
+            ->when($vista === 'proximas', fn ($q) => $q->where('fecha_hora', '>=', $hoy)->orderBy('fecha_hora'))
+            ->when($vista === 'pendientes', fn ($q) => $q->where('estado', 'pendiente')->orderBy('fecha_hora'))
+            ->when($vista === 'pasadas', fn ($q) => $q->where('fecha_hora', '<', $hoy)->orderByDesc('fecha_hora'))
+            ->when($vista === 'todas', fn ($q) => $q->orderByDesc('fecha_hora'))
+            ->limit(300)
+            ->get();
+
+        return Inertia::render('Admin/Citas/Index', compact('citas', 'vista'));
     }
 
     /**
@@ -41,18 +50,53 @@ class CitaController extends Controller
     {
         $validated = $request->validate([
             'paciente_id'    => 'required|exists:pacientes,id',
-            'tratamiento_id' => 'required|exists:tratamientos,id',
-            'profesional'    => 'required|string|max:255',
+            'tipo'           => 'required|in:evaluacion,tratamiento',
+            'tratamiento_id' => 'nullable|required_if:tipo,tratamiento|exists:tratamientos,id',
+            'sede'           => 'required|in:cochabamba,iquique',
+            'profesional'    => 'nullable|string|max:255',
             'sala'           => 'nullable|string|max:255',
             'fecha_hora'     => 'required|date|after:now',
             'estado'         => 'required|in:pendiente,confirmada,cancelada',
             'observaciones'  => 'nullable|string',
         ]);
 
-        Cita::create($validated);
+        $validated['profesional'] = ($validated['profesional'] ?? null) ?: config('agenda.profesional');
+        if ($validated['tipo'] === 'evaluacion') {
+            $validated['tratamiento_id'] = null;
+        }
+        $validated['duracion_min'] = app(\App\Services\Disponibilidad::class)
+            ->duracion(Tratamiento::find($validated['tratamiento_id']));
+
+        // La Dra. es una sola: no se le cruzan dos citas, aunque sean en sedes distintas.
+        if ($validated['estado'] !== 'cancelada') {
+            $ini = \Carbon\CarbonImmutable::parse($validated['fecha_hora']);
+            $fin = $ini->addMinutes($validated['duracion_min']);
+            $cruce = Cita::with('paciente')->where('estado', '!=', 'cancelada')
+                ->whereBetween('fecha_hora', [$ini->subDay(), $fin])->get()
+                ->first(fn ($c) => $c->fecha_hora < $fin && $c->fecha_hora->copy()->addMinutes($c->duracion_min) > $ini);
+            if ($cruce) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'fecha_hora' => sprintf('Se cruza con la cita de %s a las %s.', $cruce->paciente?->nombre_completo ?? 'otra paciente', $cruce->fecha_hora->format('H:i')),
+                ]);
+            }
+        }
+
+        Cita::create($validated + ['origen' => 'admin']);
 
         return redirect()->route('admin.citas.index')
                          ->with('success', 'Cita agendada correctamente.');
+    }
+
+    /**
+     * Confirmar o cancelar una cita (las solicitudes web llegan pendientes).
+     */
+    public function update(Request $request, Cita $cita)
+    {
+        $cita->update($request->validate([
+            'estado' => 'required|in:pendiente,confirmada,cancelada',
+        ]));
+
+        return back()->with('success', 'Cita '.$cita->estado.'.');
     }
 
     /**
@@ -60,9 +104,11 @@ class CitaController extends Controller
      */
     public function calendario()
     {
-        $citas = Cita::with(['paciente', 'tratamiento'])->get();
-
-        return Inertia::render('Admin/Citas/Calendario', compact('citas'));
+        return Inertia::render('Admin/Citas/Calendario', [
+            'citas' => Cita::with(['paciente', 'tratamiento'])->get(),
+            'temporadas' => \App\Models\Temporada::all(),
+            'bloqueos' => \App\Models\Bloqueo::all(),
+        ]);
     }
 
     /**

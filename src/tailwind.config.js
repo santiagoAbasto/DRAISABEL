@@ -15,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         // Interfaz: humanista moderna
-        sans: ['Inter', 'Figtree', ...defaultTheme.fontFamily.sans],
+        sans: ['"Instrument Sans"', ...defaultTheme.fontFamily.sans],
         // Titulares editoriales en serif
         display: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
       },
@@ -34,7 +34,7 @@ export default {
         // Roles de texto (alto contraste sobre ivory)
         ink: '#2C211E',
         'ink-soft': '#6E5147',
-        'ink-muted': '#8A7268',
+        'ink-muted': '#75605A',
       },
       borderRadius: {
         sm: '12px',
@@ -44,8 +44,11 @@ export default {
         full: '999px',
       },
       boxShadow: {
-        soft: '0 20px 60px rgba(44,33,30,0.08)',
-        card: '0 14px 40px rgba(44,33,30,0.10)',
+        // Porcelana: contacto + ambiente + brillo superior. Nada plano.
+        soft: '0 1px 2px rgba(44,33,30,0.05), 0 10px 20px -8px rgba(44,33,30,0.12), 0 36px 72px -28px rgba(44,33,30,0.30), inset 0 1px 0 rgba(255,255,255,0.7)',
+        card: '0 1px 1px rgba(44,33,30,0.04), 0 3px 6px -2px rgba(44,33,30,0.08), 0 16px 32px -14px rgba(44,33,30,0.22), inset 0 1px 0 rgba(255,255,255,0.85)',
+        lift: '0 2px 4px rgba(44,33,30,0.06), 0 20px 40px -16px rgba(44,33,30,0.30), inset 0 1px 0 rgba(255,255,255,0.9)',
+        well: 'inset 0 2px 4px rgba(44,33,30,0.08), inset 0 0 0 1px rgba(110,81,71,0.12), 0 1px 0 rgba(255,255,255,0.9)',
         glow: '0 0 80px rgba(215,183,168,0.32)',
       },
       maxWidth: {

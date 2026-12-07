@@ -4,9 +4,16 @@ services:
       context: .
       dockerfile: docker/app.Dockerfile
     container_name: centro_estetico_app
+    # Vuelve a levantar el servicio tras reiniciar Docker o el equipo.
+    restart: unless-stopped
     working_dir: /var/www/html
     volumes:
-      - app_code:/var/www/html
+      # El código vive fuera de iCloud y se monta directamente para que los
+      # cambios locales estén disponibles sin una copia intermedia.
+      - ./src:/var/www/html
+      # Las dependencias no se sincronizan ni se guardan junto al código.
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
     depends_on:
       - db
     healthcheck:
@@ -21,15 +28,28 @@ services:
       context: .
       dockerfile: docker/app.Dockerfile
     container_name: centro_estetico_vite
+    # La imagen base (php-fpm) para con SIGQUIT, señal que Node no atiende y que
+    # dejaba public/hot sin borrar. Con SIGTERM el plugin de Laravel sí limpia.
+    stop_signal: SIGTERM
+    # Vuelve a levantar el servicio tras reiniciar Docker o el equipo.
+    restart: unless-stopped
     working_dir: /var/www/html
     command:
       - sh
       - -lc
-      - rm -f storage/framework/share-mode && npm run dev -- --host 0.0.0.0
+      - |
+        rm -f storage/framework/share-mode
+        # Vite queda como proceso principal para recibir la señal de parada: su
+        # plugin de Laravel borra public/hot al salir, de modo que la app vuelve
+        # sola a los assets compilados en vez de apuntar a un servidor caído.
+        exec ./node_modules/.bin/vite --host 0.0.0.0
     volumes:
-      - app_code:/var/www/html
+      - ./src:/var/www/html
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
     ports:
-      - "5174:5174"
+      # 5174 lo ocupa otro proyecto local; DRAISABEL usa 5175.
+      - "5175:5175"
     depends_on:
       app:
         condition: service_healthy
@@ -37,11 +57,14 @@ services:
   nginx:
     image: nginx:alpine
     container_name: centro_estetico_nginx
+    # Vuelve a levantar el servicio tras reiniciar Docker o el equipo.
+    restart: unless-stopped
     ports:
-      - "8010:80"
+      # 8010 lo ocupa otro proyecto local; DRAISABEL usa 8011.
+      - "8011:80"
     volumes:
-      - app_code:/var/www/html
-      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./src:/var/www/html:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       app:
         condition: service_healthy
@@ -49,6 +72,8 @@ services:
   db:
     image: postgres:16
     container_name: centro_estetico_db
+    # Vuelve a levantar el servicio tras reiniciar Docker o el equipo.
+    restart: unless-stopped
     environment:
       POSTGRES_DB: centro_estetico
       POSTGRES_USER: user
@@ -61,6 +86,8 @@ services:
   mailhog:
     image: mailhog/mailhog
     container_name: centro_estetico_mailhog
+    # Vuelve a levantar el servicio tras reiniciar Docker o el equipo.
+    restart: unless-stopped
     ports:
       - "8026:8025"
 
@@ -99,7 +126,9 @@ services:
       - -lc
       - touch storage/framework/share-mode && rm -f public/hot && rm -rf public/build && npm run build && rm -f public/hot
     volumes:
-      - app_code:/var/www/html
+      - ./src:/var/www/html
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
     depends_on:
       app:
         condition: service_healthy
@@ -108,4 +137,5 @@ services:
 
 volumes:
   pgdata:
-  app_code:
+  vendor:
+  node_modules:

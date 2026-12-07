@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         // Llamar a otros seeders
         $this->call([
             AdminUserSeeder::class,
+            TratamientoSeeder::class,
             // Agrega aquí otros seeders si los tienes
         ]);
     }

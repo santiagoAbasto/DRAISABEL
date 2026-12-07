@@ -57,4 +57,15 @@ class Paciente extends Model
         return $this->belongsTo(User::class);
     }
     
+
+    public function cotizaciones()
+    {
+        return $this->hasMany(Cotizacion::class);
+    }
+
+    /** Última cita (para la lista de pacientes). */
+    public function ultimaCita()
+    {
+        return $this->hasOne(Cita::class)->latestOfMany('fecha_hora');
+    }
 }

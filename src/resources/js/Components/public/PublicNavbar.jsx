@@ -31,7 +31,7 @@ export default function PublicNavbar({ auth }) {
         <header
             className={`fixed inset-x-0 top-0 z-[50] transition-all duration-500 ease-out-quart ${
                 scrolled
-                    ? 'border-b border-cocoa/10 bg-ivory/80 backdrop-blur-xl backdrop-saturate-150'
+                    ? 'border-b border-white/70 bg-ivory/80 shadow-[0_1px_0_rgba(110,81,71,0.10),0_12px_32px_-18px_rgba(44,33,30,0.35)] backdrop-blur-xl backdrop-saturate-150'
                     : 'border-b border-transparent bg-transparent'
             }`}
         >
@@ -73,8 +73,7 @@ export default function PublicNavbar({ auth }) {
                         </Button>
                     )}
                     <Button
-                        href={whatsappLink()}
-                        external
+                        href={route('agendar')}
                         variant="primary"
                         size="sm"
                         iconRight="arrow-right"
@@ -170,10 +169,9 @@ export default function PublicNavbar({ auth }) {
                             </div>
                         )}
                         <Button
-                            href={whatsappLink()}
-                            external
+                            href={route('agendar')}
                             variant="primary"
-                            icon="whatsapp"
+                            icon="calendar"
                             className="w-full"
                         >
                             Agendar evaluación

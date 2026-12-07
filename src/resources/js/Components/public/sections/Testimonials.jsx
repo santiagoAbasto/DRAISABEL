@@ -22,7 +22,7 @@ export default function Testimonials() {
 
                 <div className="mt-12 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
                     {/* Cita destacada */}
-                    <Reveal className="relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] bg-espresso p-8 text-ivory shadow-soft sm:p-10">
+                    <Reveal className="porcelain-dark relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] p-8 text-ivory sm:p-10">
                         <div className="halo-skin pointer-events-none absolute -right-20 -top-20 h-64 w-64 opacity-20" />
                         <div className="relative">
                             <span className="font-display text-6xl leading-none text-gold/70">
@@ -33,7 +33,7 @@ export default function Testimonials() {
                             </p>
                         </div>
                         <div className="relative mt-8 flex items-center gap-3">
-                            <span className="grid h-11 w-11 place-items-center rounded-full bg-ivory/10 text-sm font-semibold text-ivory ring-1 ring-ivory/20">
+                            <span className="medallion-dark grid h-11 w-11 place-items-center rounded-full font-display text-lg font-semibold">
                                 {featured.author.charAt(0)}
                             </span>
                             <div className="text-sm">
@@ -51,7 +51,7 @@ export default function Testimonials() {
                             <Reveal
                                 key={t.quote}
                                 delay={i * 90}
-                                className="rounded-2xl bg-porcelain p-6 shadow-card ring-1 ring-cocoa/5"
+                                className="porcelain rounded-2xl p-6"
                             >
                                 <div className="flex gap-0.5 text-gold">
                                     {Array.from({ length: 5 }).map((_, s) => (

@@ -2,20 +2,17 @@ import { Link } from '@inertiajs/react';
 import Icon from '@/Components/public/Icon';
 
 /**
- * Botón de marca. Variantes: primary (espresso), secondary (contorno),
+ * Botón de marca convexo (estilos en app.css). Variantes: primary (espresso), secondary (porcelana),
  * ghost, gold y light (para fondos oscuros). Polimórfico: usa <Link> de Inertia
  * si recibe `href` interno, <a> si es externo, o <button> por defecto.
  */
 const variants = {
-    primary:
-        'bg-espresso text-ivory hover:bg-cocoa shadow-card hover:shadow-soft',
-    secondary:
-        'bg-transparent text-espresso ring-1 ring-inset ring-cocoa/25 hover:ring-cocoa/50 hover:bg-white/60',
+    primary: 'btn-primary',
+    secondary: 'btn-secondary',
     ghost: 'bg-transparent text-espresso hover:bg-espresso/5',
-    gold: 'bg-gold text-espresso hover:bg-gold/90 shadow-card',
-    light: 'bg-ivory text-espresso hover:bg-white shadow-card',
-    'light-outline':
-        'bg-transparent text-ivory ring-1 ring-inset ring-ivory/35 hover:bg-ivory/10',
+    gold: 'btn-gold',
+    light: 'btn-light',
+    'light-outline': 'btn-light-outline',
 };
 
 const sizes = {

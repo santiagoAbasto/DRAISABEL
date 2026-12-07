@@ -12,6 +12,7 @@ export default function AuthField({
     label,
     type = 'text',
     error,
+    hint,
     icon,
     as = 'input',
     children,
@@ -24,10 +25,8 @@ export default function AuthField({
     const errId = error ? `${id}-error` : undefined;
 
     const base =
-        'w-full rounded-xl bg-white text-espresso placeholder:text-ink-muted/70 ring-1 transition-all duration-200 ease-out-quart focus:outline-none focus:ring-2 ' +
-        (error
-            ? 'ring-[#c2685c]/60 focus:ring-[#c2685c]'
-            : 'ring-cocoa/15 focus:ring-gold');
+        'w-full rounded-xl bg-ivory/70 text-espresso placeholder:text-ink-muted/70 shadow-well transition-all duration-200 ease-out-quart focus:bg-white focus:outline-none focus:ring-2 focus:shadow-[0_0_0_6px_rgba(200,164,106,0.16)] ' +
+        (error ? 'ring-1 ring-[#c2685c]/60 focus:ring-[#c2685c]' : 'focus:ring-gold/80');
     const pad = icon ? 'pl-11 pr-4 py-3' : isPassword ? 'pl-4 pr-11 py-3' : 'px-4 py-3';
 
     return (
@@ -56,6 +55,15 @@ export default function AuthField({
                     >
                         {children}
                     </select>
+                ) : as === 'textarea' ? (
+                    <textarea
+                        id={id}
+                        rows={3}
+                        aria-invalid={!!error}
+                        aria-describedby={errId}
+                        className={`${base} ${pad} resize-y`}
+                        {...props}
+                    />
                 ) : (
                     <input
                         id={id}
@@ -85,6 +93,8 @@ export default function AuthField({
                     />
                 )}
             </div>
+
+            {hint && !error && <p className="mt-1.5 text-xs text-ink-muted">{hint}</p>}
 
             {error && (
                 <p

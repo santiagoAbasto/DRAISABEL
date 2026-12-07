@@ -1,116 +1,88 @@
-import AdminLayout from '@/Layouts/TailAdminLayout';
-import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
-import { Dialog } from '@headlessui/react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { Link, router } from '@inertiajs/react';
+import AdminLayout from '@/Layouts/TailAdminLayout';
+import Icon from '@/Components/public/Icon';
+import { Button, DataTable, EmptyState, PageHeader, RowAction, fecha } from '@/Components/admin/ui';
+
+const sinTildes = (s = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+function Miniaturas({ s }) {
+    const fotos = [['Antes', s.foto_antes], ['Después', s.foto_despues]].filter(([, f]) => f);
+    if (!fotos.length) return <span className="text-ink-muted">Sin fotos</span>;
+    return (
+        <div className="flex gap-2">
+            {fotos.map(([l, f]) => (
+                <a key={l} href={`/storage/${f}`} target="_blank" rel="noopener noreferrer" title={`${l} (abre en grande)`} className="block">
+                    <img src={`/storage/${f}`} alt={l} loading="lazy" className="h-12 w-12 rounded-xl object-cover shadow-card" />
+                </a>
+            ))}
+        </div>
+    );
+}
 
 export default function Index({ sesiones }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [imagenActual, setImagenActual] = useState('');
+    const [q, setQ] = useState('');
+    const filas = q ? sesiones.filter((s) => sinTildes(`${s.paciente?.nombre_completo} ${s.tratamiento?.nombre}`).includes(sinTildes(q))) : sesiones;
 
-  const handleDelete = (id) => {
-    if (confirm('¿Seguro que deseas eliminar esta sesión?')) {
-      router.delete(route('admin.sesiones.destroy', id));
-    }
-  };
+    const eliminar = (s) => {
+        if (confirm(`¿Eliminar la sesión de ${s.paciente?.nombre_completo} del ${fecha(s.fecha)}? Se borran también sus fotos.`)) {
+            router.delete(route('admin.sesiones.destroy', s.id), { preserveScroll: true });
+        }
+    };
 
-  const verImagen = (ruta) => {
-    setImagenActual(ruta);
-    setIsOpen(true);
-  };
+    const columns = [
+        {
+            key: 'paciente',
+            label: 'Paciente',
+            primary: true,
+            render: (s) => (
+                <span>
+                    <Link href={route('admin.pacientes.show', s.paciente_id)} className="block font-medium text-espresso hover:underline">{s.paciente?.nombre_completo}</Link>
+                    <span className="text-xs text-ink-muted">{s.tratamiento?.nombre}</span>
+                </span>
+            ),
+        },
+        { key: 'fecha', label: 'Fecha', className: 'whitespace-nowrap', render: (s) => fecha(s.fecha) },
+        { key: 'profesional', label: 'Profesional', render: (s) => s.profesional || '—' },
+        { key: 'detalle', label: 'Qué se hizo', render: (s) => <span className="line-clamp-2 max-w-xs">{s.observaciones || '—'}</span> },
+        { key: 'fotos', label: 'Fotos', render: (s) => <Miniaturas s={s} /> },
+        { key: 'acciones', label: 'Acciones', actions: true, render: (s) => <RowAction onClick={() => eliminar(s)} icon="trash" label="Eliminar" danger /> },
+    ];
 
-  return (
-    <AdminLayout title="Historial de Sesiones">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Historial de Sesiones</h1>
-        <Link
-          href={route('admin.sesiones.create')}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-        >
-          + Nueva Sesión
-        </Link>
-      </div>
-
-      <div className="overflow-x-auto bg-white shadow rounded-lg">
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-2 text-left">Fecha</th>
-              <th className="px-4 py-2 text-left">Paciente</th>
-              <th className="px-4 py-2 text-left">Tratamiento</th>
-              <th className="px-4 py-2 text-left">Profesional</th>
-              <th className="px-4 py-2 text-left">Observaciones</th>
-              <th className="px-4 py-2 text-left">Fotos</th>
-              <th className="px-4 py-2 text-left">Acciones</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {sesiones.length > 0 ? (
-              sesiones.map((s) => (
-                <tr key={s.id}>
-                  <td className="px-4 py-2">{s.fecha}</td>
-                  <td className="px-4 py-2">{s.paciente?.nombre_completo ?? '—'}</td>
-                  <td className="px-4 py-2">{s.tratamiento?.nombre ?? '—'}</td>
-                  <td className="px-4 py-2">{s.profesional ?? '—'}</td>
-                  <td className="px-4 py-2">{s.observaciones?.slice(0, 30) ?? '—'}...</td>
-                  <td className="px-4 py-2 space-x-2">
-                    {s.foto_antes && (
-                      <button
-                        onClick={() => verImagen(`/storage/${s.foto_antes}`)}
-                        className="text-blue-600 underline"
-                      >
-                        Antes
-                      </button>
-                    )}
-                    {s.foto_despues && (
-                      <button
-                        onClick={() => verImagen(`/storage/${s.foto_despues}`)}
-                        className="text-green-600 underline"
-                      >
-                        Después
-                      </button>
-                    )}
-                  </td>
-                  <td className="px-4 py-2">
-                    <button
-                      onClick={() => handleDelete(s.id)}
-                      className="text-red-600 hover:underline"
-                    >
-                      Eliminar
-                    </button>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="7" className="px-4 py-4 text-center text-gray-500">
-                  No hay sesiones registradas aún.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Modal de imagen */}
-      <Dialog open={isOpen} onClose={() => setIsOpen(false)} className="relative z-50">
-        <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
-        <div className="fixed inset-0 flex items-center justify-center p-4">
-          <Dialog.Panel className="bg-white max-w-3xl w-full p-4 rounded shadow-lg relative">
-            <button
-              onClick={() => setIsOpen(false)}
-              className="absolute top-2 right-2 text-gray-500 hover:text-black"
-            >
-              <XMarkIcon className="w-6 h-6" />
-            </button>
-            <img
-              src={imagenActual}
-              alt="Foto de sesión"
-              className="w-full h-auto rounded"
+    return (
+        <AdminLayout title="Sesiones">
+            <PageHeader
+                icon="notebook"
+                title="Sesiones"
+                subtitle="Cada procedimiento realizado, con fotos de antes y después. También se ven en la ficha de cada paciente."
+                actions={<Button href={route('admin.sesiones.create')} icon="plus">Registrar sesión</Button>}
             />
-          </Dialog.Panel>
-        </div>
-      </Dialog>
-    </AdminLayout>
-  );
+            <div className="porcelain overflow-hidden rounded-[1.5rem]">
+                {sesiones.length > 0 && (
+                    <div className="border-b border-cocoa/10 p-4 sm:p-5">
+                        <label className="relative block sm:max-w-sm">
+                            <span className="sr-only">Buscar sesión</span>
+                            <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                            <input
+                                type="search"
+                                value={q}
+                                onChange={(e) => setQ(e.target.value)}
+                                placeholder="Paciente o tratamiento"
+                                className="w-full rounded-full border-0 bg-mist/60 py-2.5 pl-10 pr-4 text-sm text-espresso shadow-well placeholder:text-ink-muted focus:bg-white focus:ring-2 focus:ring-gold/80"
+                            />
+                        </label>
+                    </div>
+                )}
+                <DataTable
+                    columns={columns}
+                    rows={filas}
+                    empty={
+                        <EmptyState icon="notebook" title={q ? 'Sin coincidencias' : 'Aún no hay sesiones'} action={!q && <Button href={route('admin.sesiones.create')} icon="plus">Registrar la primera</Button>}>
+                            {q ? `Nada coincide con «${q}».` : 'Registra cada procedimiento al terminarlo: queda en la ficha con sus fotos.'}
+                        </EmptyState>
+                    }
+                />
+            </div>
+        </AdminLayout>
+    );
 }

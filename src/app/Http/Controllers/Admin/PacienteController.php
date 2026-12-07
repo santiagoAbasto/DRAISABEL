@@ -12,7 +12,7 @@ class PacienteController extends Controller
     public function index()
     {
         return Inertia::render('Admin/Pacientes/Index', [
-            'pacientes' => Paciente::latest()->get(),
+            'pacientes' => Paciente::withCount('citas')->with('ultimaCita')->latest()->get(),
         ]);
     }
 
@@ -35,9 +35,21 @@ class PacienteController extends Controller
             'notas'             => 'nullable|string',
         ]);
 
-        Paciente::create($validated);
+        $paciente = Paciente::create($validated);
 
-        return redirect()->route('admin.pacientes.index')->with('success', 'Paciente registrado con éxito.');
+        return redirect()->route('admin.pacientes.show', $paciente)->with('success', 'Paciente registrada.');
+    }
+
+    /** Ficha: datos, salud, citas, sesiones y cotizaciones en una sola vista. */
+    public function show(Paciente $paciente)
+    {
+        return Inertia::render('Admin/Pacientes/Show', [
+            'paciente' => $paciente->load([
+                'citas' => fn ($q) => $q->with('tratamiento:id,nombre')->orderByDesc('fecha_hora'),
+                'sesiones' => fn ($q) => $q->with('tratamiento:id,nombre')->orderByDesc('fecha'),
+                'cotizaciones' => fn ($q) => $q->with('tratamientos')->latest(),
+            ]),
+        ]);
     }
 
     public function edit(Paciente $paciente)
@@ -63,7 +75,7 @@ class PacienteController extends Controller
 
         $paciente->update($validated);
 
-        return redirect()->route('admin.pacientes.index')->with('success', 'Paciente actualizado.');
+        return redirect()->route('admin.pacientes.show', $paciente)->with('success', 'Ficha actualizada.');
     }
 
     public function destroy(Paciente $paciente)

@@ -1,34 +1,33 @@
 import Reveal from '@/Components/public/Reveal';
 import Button from '@/Components/public/Button';
-import Icon from '@/Components/public/Icon';
-import { whatsappLink } from '@/data/site';
+import Medallion from '@/Components/public/Medallion';
 import { useScrollExpand } from '@/hooks/useGsap';
 
 const credentials = [
     {
-        icon: 'shield',
-        title: 'Formación médica',
-        text: 'Médica con formación específica en medicina estética y un criterio clínico riguroso.',
+        icon: 'cap',
+        title: 'Postgrado en Medicina Estética',
+        text: 'Graduada del postgrado de Medicina Estética de la Universidad Autónoma de Chile.',
     },
     {
-        icon: 'spark',
-        title: 'Experiencia internacional',
-        text: 'Actualización constante en técnicas y protocolos de referencia.',
+        icon: 'award',
+        title: 'Formación con referentes mundiales',
+        text: 'Capacitaciones con reconocidos inyectores como el Dr. Daniel Díaz Torrado, el Dr. Silik y la Dra. Gladys Velazco.',
     },
     {
-        icon: 'map-pin',
+        icon: 'route',
         title: 'Atención en Bolivia y Chile',
-        text: 'Agenda coordinada en ambas sedes según disponibilidad.',
+        text: 'Consultas en Cochabamba e Iquique, siempre previo agendamiento.',
     },
     {
-        icon: 'leaf',
-        title: 'Enfoque natural y seguro',
-        text: 'Resultados armónicos, consentimiento informado y seguimiento profesional.',
+        icon: 'leafduo',
+        title: 'Naturalidad sin excesos',
+        text: 'Cada tratamiento se adapta a las necesidades específicas de tu rostro.',
     },
 ];
 
 /**
- * Sobre la Dra. + Confianza médica (Hyperframes 5). Banda oscura editorial.
+ * Sobre la Dra. y sus credenciales: banda oscura con retrato y medallones.
  */
 export default function DoctorAuthority() {
     const photoRef = useScrollExpand({ from: 1.2 });
@@ -36,14 +35,14 @@ export default function DoctorAuthority() {
     return (
         <section
             id="sobre-la-dra"
-            className="relative scroll-mt-24 overflow-hidden bg-espresso py-20 text-ivory sm:py-28"
+            className="porcelain-dark relative scroll-mt-24 overflow-hidden py-20 text-ivory sm:py-28"
         >
             <div className="halo-skin pointer-events-none absolute -left-40 top-0 h-[36rem] w-[36rem] opacity-20" />
 
             <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
                 {/* Retrato */}
                 <Reveal className="relative mx-auto w-full max-w-sm">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gradient-to-br from-nude via-champagne to-cocoa ring-1 ring-ivory/15">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gradient-to-br from-nude via-champagne to-cocoa shadow-[0_2px_0_rgba(255,255,255,0.08)_inset,0_40px_80px_-30px_rgba(0,0,0,0.7)] ring-1 ring-ivory/15">
                         <img
                             ref={photoRef}
                             src="/brand/doctora.jpg"
@@ -54,9 +53,9 @@ export default function DoctorAuthority() {
                         <div className="absolute inset-0 bg-gradient-to-t from-espresso/55 via-transparent to-transparent" />
                     </div>
                     {/* Chip de filosofía */}
-                    <div className="animate-soft-float absolute -bottom-5 -right-3 max-w-[12rem] rounded-2xl bg-ivory p-4 text-espresso shadow-soft sm:-right-8">
-                        <p className="font-display text-base italic leading-snug">
-                            “Ciencia, arte y naturalidad en cada plan.”
+                    <div className="porcelain absolute -bottom-5 -right-3 max-w-[13rem] rounded-2xl p-4 text-espresso sm:-right-8">
+                        <p className="font-display text-lg leading-snug">
+                            “Potencio tu belleza con naturalidad y elegancia.”
                         </p>
                     </div>
                 </Reveal>
@@ -64,20 +63,19 @@ export default function DoctorAuthority() {
                 {/* Texto */}
                 <div>
                     <Reveal>
-                        <span className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-label text-gold">
+                        <span className="inline-flex items-center gap-2.5 text-sm font-medium text-gold">
                             <span className="h-px w-7 bg-gold" />
                             Sobre la Dra. Isabel Piérola
                         </span>
                         <h2 className="mt-6 font-display text-4xl font-medium leading-tight sm:text-5xl">
-                            Medicina estética con criterio,
-                            <span className="italic text-champagne"> calidez</span> y
-                            naturalidad
+                            Medicina estética con criterio, calidez y naturalidad
                         </h2>
                         <p className="mt-6 max-w-prose leading-relaxed text-ivory/70">
-                            La Dra. Isabel Piérola combina la técnica médica con
-                            una mirada estética cuidada. Su filosofía es clara:
-                            realzar tu belleza natural sin perder tu esencia,
-                            con seguridad y acompañamiento en cada etapa.
+                            Con 6 años de experiencia en medicina estética
+                            inyectable, la Dra. Isabel Piérola realiza
+                            tratamientos personalizados según las necesidades de
+                            cada rostro, resaltando la belleza natural de sus
+                            pacientes sin caer en excesos.
                         </p>
                     </Reveal>
 
@@ -86,11 +84,9 @@ export default function DoctorAuthority() {
                             <Reveal
                                 key={c.title}
                                 delay={i * 80}
-                                className="flex gap-3"
+                                className="flex gap-4"
                             >
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ivory/10 text-gold ring-1 ring-ivory/15">
-                                    <Icon name={c.icon} className="h-5 w-5" />
-                                </span>
+                                <Medallion icon={c.icon} dark />
                                 <div>
                                     <h3 className="font-medium text-ivory">
                                         {c.title}
@@ -105,8 +101,7 @@ export default function DoctorAuthority() {
 
                     <Reveal delay={120} className="mt-10">
                         <Button
-                            href={whatsappLink()}
-                            external
+                            href={route('agendar')}
                             variant="light"
                             iconRight="arrow-right"
                         >

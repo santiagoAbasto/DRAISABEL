@@ -1,14 +1,21 @@
+import { useState } from 'react';
 import SectionHeader from '@/Components/public/SectionHeader';
 import Reveal from '@/Components/public/Reveal';
 import Button from '@/Components/public/Button';
 import Icon from '@/Components/public/Icon';
+import Medallion from '@/Components/public/Medallion';
 import { site, whatsappLink } from '@/data/site';
 
 /**
- * Ubicación y horarios. Sedes activas + mapa placeholder + CTA directo.
+ * Ubicación y horarios: mapa real de la sede elegida, fichas de cada sede y CTA directo.
  */
 export default function LocationSection() {
     const activeLocations = site.locations.filter((l) => l.active);
+    const [mapId, setMapId] = useState(activeLocations[0]?.id);
+    const shown = activeLocations.find((l) => l.id === mapId) ?? activeLocations[0];
+    const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(
+        `${shown.address}, ${shown.city}, ${shown.country}`,
+    )}&z=16&output=embed`;
 
     return (
         <section id="contacto" className="bg-mist/60 py-20 scroll-mt-24 sm:py-28">
@@ -16,30 +23,42 @@ export default function LocationSection() {
                 <SectionHeader
                     kicker="Dónde encontrarnos"
                     title="Atención en Bolivia y Chile"
-                    lead="Coordinamos tu evaluación según la sede. Escríbenos por WhatsApp y te orientamos sobre disponibilidad y horarios."
+                    lead="Consultas en Cochabamba e Iquique, siempre previo agendamiento. Escríbenos por WhatsApp a la sede que prefieras."
                 />
 
                 <div className="mt-12 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-                    {/* Mapa placeholder */}
-                    <Reveal className="relative min-h-[18rem] overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-sage/40 via-champagne/50 to-nude/50 shadow-card ring-1 ring-cocoa/5">
-                        {/* retícula sutil estilo mapa */}
+                    {/* Mapa real de la sede elegida */}
+                    <Reveal className="porcelain flex flex-col rounded-[1.75rem] p-2">
                         <div
-                            className="absolute inset-0 opacity-40"
-                            style={{
-                                backgroundImage:
-                                    'linear-gradient(rgba(110,81,71,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(110,81,71,0.12) 1px, transparent 1px)',
-                                backgroundSize: '38px 38px',
-                            }}
-                            aria-hidden="true"
-                        />
-                        <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
-                            <span className="grid h-14 w-14 place-items-center rounded-full bg-espresso text-ivory shadow-soft">
-                                <Icon name="map-pin" className="h-7 w-7" />
-                            </span>
-                            <p className="mt-3 rounded-full bg-ivory/85 px-4 py-1.5 text-sm font-medium text-cocoa backdrop-blur">
-                                Mapa de ubicación
-                            </p>
+                            className="m-2 inline-flex self-start rounded-full bg-mist/70 p-1 shadow-well"
+                            role="tablist"
+                            aria-label="Sede en el mapa"
+                        >
+                            {activeLocations.map((loc) => {
+                                const on = loc.id === shown.id;
+                                return (
+                                    <button
+                                        key={loc.id}
+                                        role="tab"
+                                        aria-selected={on}
+                                        onClick={() => setMapId(loc.id)}
+                                        className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                                            on ? 'btn-primary' : 'text-ink-soft hover:text-espresso'
+                                        }`}
+                                    >
+                                        {loc.city}
+                                    </button>
+                                );
+                            })}
                         </div>
+                        <iframe
+                            key={shown.id}
+                            title={`Mapa: ${shown.address}, ${shown.city}`}
+                            src={mapSrc}
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                            className="min-h-[20rem] w-full flex-1 rounded-[1.35rem] border-0 shadow-well [filter:sepia(0.12)_saturate(0.9)]"
+                        />
                     </Reveal>
 
                     {/* Sedes */}
@@ -48,15 +67,16 @@ export default function LocationSection() {
                             <Reveal
                                 key={loc.id}
                                 delay={i * 90}
-                                className="rounded-2xl bg-porcelain p-6 shadow-card ring-1 ring-cocoa/5"
+                                className="porcelain rounded-2xl p-6"
                             >
-                                <div className="flex items-center justify-between">
-                                    <h3 className="font-display text-2xl font-medium text-espresso">
-                                        {loc.country}
-                                    </h3>
-                                    <span className="rounded-full bg-sage/25 px-3 py-1 text-xs font-medium text-cocoa">
-                                        {loc.city}
-                                    </span>
+                                <div className="flex items-center gap-4">
+                                    <Medallion icon="map-pin" />
+                                    <div>
+                                        <h3 className="font-display text-2xl font-medium leading-tight text-espresso">
+                                            {loc.city}
+                                        </h3>
+                                        <p className="text-sm text-ink-muted">{loc.country}</p>
+                                    </div>
                                 </div>
                                 <ul className="mt-4 space-y-2.5 text-sm text-ink-soft">
                                     <li className="flex items-start gap-2.5">
@@ -64,7 +84,14 @@ export default function LocationSection() {
                                             name="map-pin"
                                             className="mt-0.5 h-4 w-4 shrink-0 text-cocoa/60"
                                         />
-                                        {loc.address}
+                                        <a
+                                            href={loc.mapUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="underline decoration-cocoa/20 underline-offset-4 transition-colors hover:text-espresso"
+                                        >
+                                            {loc.address}
+                                        </a>
                                     </li>
                                     <li className="flex items-start gap-2.5">
                                         <Icon
@@ -72,6 +99,20 @@ export default function LocationSection() {
                                             className="mt-0.5 h-4 w-4 shrink-0 text-cocoa/60"
                                         />
                                         {loc.hours}
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Icon
+                                            name="whatsapp"
+                                            className="mt-0.5 h-4 w-4 shrink-0 text-cocoa/60"
+                                        />
+                                        <a
+                                            href={whatsappLink(undefined, loc.whatsapp)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="transition-colors hover:text-espresso"
+                                        >
+                                            {loc.phoneLabel}
+                                        </a>
                                     </li>
                                 </ul>
                             </Reveal>

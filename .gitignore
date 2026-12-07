@@ -1,0 +1,8 @@
+.DS_Store
+**/.DS_Store
+
+# Cerebro local del equipo (Memanto, archify, graphify): nunca va al repo
+MEMORY.md
+.claude/
+graphify-out/
+cerebro/

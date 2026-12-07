@@ -1,19 +1,19 @@
 import Reveal from '@/Components/public/Reveal';
 import Button from '@/Components/public/Button';
-import Icon from '@/Components/public/Icon';
+import Medallion from '@/Components/public/Medallion';
 import { trustPoints } from '@/data/content';
 import { whatsappLink } from '@/data/site';
 
 /**
  * "Por qué elegir a la Dra." — split editorial: declaración de filosofía
- * a la izquierda, pilares de confianza con hairlines a la derecha.
+ * a la izquierda, pilares de confianza en un panel de porcelana a la derecha.
  */
 export default function TrustSection() {
     return (
         <section className="bg-mist/60 py-20 sm:py-28">
             <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
                 <Reveal className="lg:sticky lg:top-28 lg:self-start">
-                    <span className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-label text-cocoa">
+                    <span className="inline-flex items-center gap-2.5 text-sm font-medium text-cocoa">
                         <span className="h-px w-7 bg-gold" />
                         Por qué la Dra. Isabel Piérola
                     </span>
@@ -38,19 +38,17 @@ export default function TrustSection() {
                     </div>
                 </Reveal>
 
-                <ul className="flex flex-col">
+                <ul className="porcelain flex flex-col rounded-[2rem] px-6 py-2 sm:px-9">
                     {trustPoints.map((point, i) => (
                         <Reveal
                             as="li"
                             key={point.title}
                             delay={i * 90}
                             className={`flex gap-5 py-7 ${
-                                i !== 0 ? 'border-t border-cocoa/12' : ''
+                                i !== 0 ? 'border-t border-cocoa/10' : ''
                             }`}
                         >
-                            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-porcelain text-cocoa shadow-card ring-1 ring-cocoa/5">
-                                <Icon name={point.icon} className="h-6 w-6" />
-                            </span>
+                            <Medallion icon={point.icon} size="lg" />
                             <div>
                                 <h3 className="font-display text-2xl font-medium text-espresso">
                                     {point.title}

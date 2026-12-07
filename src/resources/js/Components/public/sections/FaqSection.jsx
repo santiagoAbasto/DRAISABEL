@@ -21,7 +21,7 @@ export default function FaqSection() {
                     />
                 </div>
 
-                <Reveal as="ul" className="flex flex-col">
+                <Reveal as="ul" className="porcelain flex flex-col rounded-[2rem] px-6 sm:px-8">
                     {faqs.map((faq, i) => {
                         const isOpen = open === i;
                         const panelId = `faq-panel-${i}`;
@@ -29,7 +29,7 @@ export default function FaqSection() {
                         return (
                             <li
                                 key={faq.q}
-                                className="border-b border-cocoa/12 first:border-t"
+                                className="border-t border-cocoa/10 first:border-t-0"
                             >
                                 <h3>
                                     <button
@@ -43,10 +43,8 @@ export default function FaqSection() {
                                             {faq.q}
                                         </span>
                                         <span
-                                            className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ring-1 transition-all duration-300 ease-out-quart ${
-                                                isOpen
-                                                    ? 'rotate-180 bg-espresso text-ivory ring-espresso'
-                                                    : 'bg-transparent text-cocoa ring-cocoa/20'
+                                            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition-all duration-300 ease-out-quart ${
+                                                isOpen ? 'btn-primary rotate-180' : 'medallion'
                                             }`}
                                         >
                                             <Icon

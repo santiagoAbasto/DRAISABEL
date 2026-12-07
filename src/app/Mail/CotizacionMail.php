@@ -26,7 +26,7 @@ class CotizacionMail extends Mailable
             'cotizacion' => $this->cotizacion
         ]);
 
-        return $this->subject('Cotización de Tratamientos - Centro Estético')
+        return $this->subject('Tu cotización · Dra. Isabel Piérola')
             ->view('emails.cotizacion') // Vista HTML del correo
             ->attachData($pdf->output(), 'cotizacion.pdf');
     }

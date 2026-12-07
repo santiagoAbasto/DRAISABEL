@@ -34,6 +34,15 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'flash' => [
+                'reserva' => fn () => $request->session()->get('reserva'),
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+            ],
+            // Aviso del menú del panel: solicitudes por confirmar.
+            'pendientes' => fn () => $request->user()?->isAdmin()
+                ? \App\Models\Cita::where('estado', 'pendiente')->count()
+                : null,
         ];
     }
 }

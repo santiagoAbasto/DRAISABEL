@@ -1,30 +1,29 @@
 import { useState } from 'react';
 import Reveal from '@/Components/public/Reveal';
 import Button from '@/Components/public/Button';
-import Icon from '@/Components/public/Icon';
-import { site, whatsappLink } from '@/data/site';
-import { useScrollExpand, useParallax } from '@/hooks/useGsap';
+import Medallion from '@/Components/public/Medallion';
+import FaceMap from '@/Components/public/FaceMap';
+import { site } from '@/data/site';
+import { useParallax } from '@/hooks/useGsap';
 
 /**
- * Hero médico premium — Hyperframe 1.
- * Composición editorial a dos columnas: claim + CTAs a la izquierda,
- * retrato enmarcado con cards flotantes a la derecha.
+ * Hero: claim + CTAs a la izquierda, mapa facial anotado sobre un plato de
+ * porcelana a la derecha (único momento animado al cargar), y la placa de
+ * cifras reales flotando sobre el borde inferior.
  */
 export default function Hero() {
-    const photoRef = useScrollExpand({ from: 1.16 });
     const haloRef = useParallax({ distance: 48 });
     const [videoReady, setVideoReady] = useState(false);
 
     return (
-        <section className="relative overflow-hidden pt-28 sm:pt-32 lg:pt-36">
-            {/* Fondo cinemático: el poster ES el primer fotograma del video, así
-                que el video aparece encima con un fundido invisible (sin saltos). */}
+        <section className="relative pt-28 sm:pt-32 lg:pt-36">
+            {/* Fondo cinemático: el poster es el primer fotograma del video. */}
             <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
                 <img
                     src="/media/hero-poster.jpg"
                     alt=""
                     aria-hidden="true"
-                    className="absolute inset-0 h-full w-full object-cover opacity-90"
+                    className="absolute inset-0 h-full w-full object-cover opacity-80"
                 />
                 <video
                     autoPlay
@@ -34,41 +33,33 @@ export default function Hero() {
                     preload="auto"
                     onCanPlay={() => setVideoReady(true)}
                     className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out ${
-                        videoReady ? 'opacity-90' : 'opacity-0'
+                        videoReady ? 'opacity-80' : 'opacity-0'
                     }`}
                 >
                     <source src="/media/hero.mp4" type="video/mp4" />
                 </video>
-                {/* Legibilidad del texto a la izquierda; el video se ve a la derecha */}
-                <div className="absolute inset-0 bg-gradient-to-r from-ivory via-ivory/70 to-transparent" />
-                {/* Fundido suave arriba y hacia el fondo de la página */}
+                <div className="absolute inset-0 bg-gradient-to-r from-ivory via-ivory/80 to-ivory/30" />
                 <div className="absolute inset-0 bg-gradient-to-b from-ivory/10 via-transparent to-ivory" />
             </div>
-
-            {/* Fondo: glow champagne (parallax) + grano sutil — centrado por margen
-                para no chocar con el transform de GSAP */}
             <div
                 ref={haloRef}
                 className="halo-skin pointer-events-none absolute -top-24 left-1/2 -ml-[21rem] h-[42rem] w-[42rem] opacity-80"
             />
             <div className="paper-grain pointer-events-none absolute inset-0" />
 
-            <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pb-28">
-                {/* Columna de texto */}
+            <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-6">
+                {/* Texto */}
                 <div className="max-w-xl">
                     <Reveal>
-                        <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-label text-cocoa ring-1 ring-cocoa/10 backdrop-blur">
-                            <span className="h-1.5 w-1.5 rounded-full bg-sage" />
-                            Medicina estética avanzada
+                        <span className="porcelain inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-cocoa">
+                            <span className="h-2 w-2 rounded-full bg-gold shadow-[0_0_0_3px_rgba(200,164,106,0.2)]" />
+                            {site.role}
                         </span>
                     </Reveal>
 
                     <Reveal delay={80}>
-                        <h1 className="mt-6 font-display font-medium leading-[0.98] tracking-[-0.02em] text-espresso text-[clamp(2.85rem,7vw,5.25rem)]">
-                            Belleza natural
-                            <br />
-                            con{' '}
-                            <span className="italic text-cocoa">respaldo médico</span>
+                        <h1 className="mt-7 font-display font-medium leading-[0.96] tracking-[-0.02em] text-espresso text-[clamp(2.9rem,6.6vw,5.4rem)]">
+                            Belleza natural con respaldo médico
                         </h1>
                     </Reveal>
 
@@ -80,94 +71,68 @@ export default function Hero() {
 
                     <Reveal delay={240}>
                         <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <Button
-                                href={whatsappLink()}
-                                external
-                                size="lg"
-                                iconRight="arrow-right"
-                            >
+                            <Button href={route('agendar')} size="lg" icon="calendar">
                                 Agendar evaluación
                             </Button>
                             <Button href="#tratamientos" variant="secondary" size="lg">
-                                Explorar tratamientos
+                                Ver tratamientos y precios
                             </Button>
                         </div>
                     </Reveal>
 
-                    {/* Indicadores de confianza */}
                     <Reveal delay={320}>
-                        <dl className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-cocoa/10 pt-8">
-                            {site.stats.slice(0, 3).map((stat) => (
-                                <div key={stat.label}>
-                                    <dt className="font-display text-3xl font-semibold text-espresso">
-                                        {stat.value}
-                                    </dt>
-                                    <dd className="mt-1 text-xs leading-snug text-ink-muted">
-                                        {stat.label}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
+                        <div className="mt-10 flex items-center gap-4">
+                            <img
+                                src="/brand/doctora.jpg"
+                                alt=""
+                                className="h-14 w-14 rounded-full object-cover object-[center_22%] shadow-card ring-[3px] ring-porcelain"
+                            />
+                            <p className="text-sm leading-snug text-ink-soft">
+                                <span className="block font-semibold text-espresso">
+                                    Te atiende personalmente la Dra. Isabel Piérola
+                                </span>
+                                Postgrado en Medicina Estética, Universidad Autónoma de Chile
+                            </p>
+                        </div>
                     </Reveal>
                 </div>
 
-                {/* Columna visual */}
-                <Reveal delay={200} className="relative">
-                    <div className="relative mx-auto max-w-md">
-                        {/* Marco del retrato — foto real con expansión cinemática al scroll */}
-                        <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-gradient-to-br from-champagne via-blush to-nude shadow-soft ring-1 ring-white/60">
-                            <img
-                                ref={photoRef}
-                                src="/brand/doctora.jpg"
-                                alt="Dra. Isabel Piérola, médica estética"
-                                className="absolute inset-0 h-full w-full object-cover object-[center_22%] will-change-transform"
-                                loading="eager"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-espresso/55 via-espresso/5 to-transparent" />
-                            <div className="absolute inset-x-0 bottom-0 p-6">
-                                <p className="font-display text-xl text-white drop-shadow">
-                                    Dra. Isabel Piérola
-                                </p>
-                                <p className="text-sm text-white/85">
-                                    Medicina estética · enfoque natural
-                                </p>
-                            </div>
-                        </div>
+                {/* Mapa facial sobre plato de porcelana */}
+                <div className="relative mx-auto w-full max-w-[40rem]">
+                    <div
+                        className="absolute left-1/2 top-1/2 aspect-square w-[78%] -translate-x-1/2 -translate-y-[52%] rounded-full"
+                        style={{
+                            background:
+                                'radial-gradient(circle at 38% 28%, #ffffff 0%, #fbf6f0 45%, #efe4d9 100%)',
+                            boxShadow:
+                                'inset 0 2px 0 rgba(255,255,255,1), inset 0 -18px 40px rgba(110,81,71,0.10), 0 2px 6px rgba(44,33,30,0.08), 0 40px 80px -30px rgba(44,33,30,0.35)',
+                        }}
+                        aria-hidden="true"
+                    />
+                    <FaceMap className="relative w-full" />
+                    <p className="relative -mt-2 text-center text-sm text-ink-muted">
+                        Toca una zona para ver su tratamiento
+                    </p>
+                </div>
+            </div>
 
-                        {/* Card flotante: próxima evaluación */}
-                        <div className="animate-soft-float absolute -left-4 top-10 w-52 rounded-2xl bg-porcelain/90 p-4 shadow-card ring-1 ring-white/70 backdrop-blur sm:-left-10">
-                            <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
-                                <Icon name="calendar" className="h-4 w-4 text-sage" />
-                                Próxima evaluación
+            {/* Placa de cifras reales */}
+            <div className="relative z-10 mx-auto mt-14 max-w-7xl px-5 sm:px-8">
+                <Reveal>
+                    <dl className="porcelain grid grid-cols-2 gap-x-6 gap-y-7 rounded-[2rem] px-6 py-7 sm:px-10 lg:grid-cols-4">
+                        {site.stats.map((stat) => (
+                            <div key={stat.label} className="flex items-center gap-4">
+                                <Medallion icon={stat.icon} className={stat.icon === 'star' ? 'text-gold' : ''} />
+                                <div>
+                                    <dt className="sr-only">{stat.label}</dt>
+                                    <dd className="font-display text-[2.1rem] font-semibold leading-none text-espresso">
+                                        {stat.value}
+                                    </dd>
+                                    <dd className="mt-1 text-sm leading-snug text-ink-muted">{stat.label}</dd>
+                                </div>
                             </div>
-                            <p className="mt-2 font-display text-lg leading-tight text-espresso">
-                                Valoración facial
-                            </p>
-                            <p className="mt-0.5 text-xs text-ink-soft">
-                                Personalizada · 45 min
-                            </p>
-                        </div>
-
-                        {/* Card flotante: tratamiento recomendado */}
-                        <div className="animate-soft-float-slow absolute -right-3 bottom-12 w-56 rounded-2xl bg-porcelain/90 p-4 shadow-card ring-1 ring-white/70 backdrop-blur sm:-right-8">
-                            <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
-                                <Icon name="spark" className="h-4 w-4 text-gold" />
-                                Recomendado para ti
-                            </div>
-                            <p className="mt-2 font-display text-lg leading-tight text-espresso">
-                                Skin Boosters
-                            </p>
-                            <p className="mt-0.5 text-xs text-ink-soft">
-                                Luminosidad e hidratación
-                            </p>
-                        </div>
-
-                        {/* Chip: confianza médica */}
-                        <div className="animate-soft-float absolute -bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-espresso px-4 py-2 text-xs font-medium text-ivory shadow-card">
-                            <Icon name="shield" className="h-4 w-4 text-sage" />
-                            Evaluación médica previa
-                        </div>
-                    </div>
+                        ))}
+                    </dl>
                 </Reveal>
             </div>
         </section>

@@ -17,9 +17,13 @@ class Cita extends Model
     protected $fillable = [
         'paciente_id',
         'tratamiento_id',
+        'tipo',
+        'sede',
+        'origen',
         'profesional',
         'sala',
         'fecha_hora',
+        'duracion_min',
         'estado',
         'observaciones',
     ];
@@ -30,7 +34,8 @@ class Cita extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'fecha_hora' => 'datetime',
+        // Hora local de la sede, sin zona: el navegador la muestra tal cual (sin pasar por UTC).
+        'fecha_hora' => 'datetime:Y-m-d\TH:i:s',
     ];
 
     /**
@@ -52,5 +57,10 @@ class Cita extends Model
     {
         return $this->belongsTo(Tratamiento::class);
     }
-}
 
+    /** El cast con formato propio no normaliza al guardar: sin esto SQLite guarda la «T» y las comparaciones fallan. */
+    public function setFechaHoraAttribute($valor): void
+    {
+        $this->attributes['fecha_hora'] = $valor ? \Carbon\Carbon::parse($valor)->format('Y-m-d H:i:s') : null;
+    }
+}

@@ -47,7 +47,7 @@ export default function EducationPreview() {
                 <div className="mt-12 grid gap-6 lg:grid-cols-2">
                     {/* Artículo destacado */}
                     <Reveal className="group">
-                        <article className="flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-porcelain shadow-card ring-1 ring-cocoa/5 transition-shadow duration-300 hover:shadow-soft">
+                        <article className="porcelain flex h-full flex-col overflow-hidden rounded-[1.75rem]">
                             <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-blush via-champagne to-nude">
                                 <img
                                     src={featured.image}
@@ -55,7 +55,7 @@ export default function EducationPreview() {
                                     loading="lazy"
                                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out-quart group-hover:scale-105"
                                 />
-                                <span className="absolute left-5 top-5 rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-cocoa backdrop-blur">
+                                <span className="glass absolute left-5 top-5 rounded-full px-3 py-1 text-sm font-medium text-cocoa shadow-card">
                                     {featured.category}
                                 </span>
                             </div>
@@ -86,7 +86,7 @@ export default function EducationPreview() {
                     </Reveal>
 
                     {/* Lista de artículos */}
-                    <div className="flex flex-col divide-y divide-cocoa/10 rounded-[1.75rem] bg-white/50 px-6 ring-1 ring-cocoa/5">
+                    <div className="porcelain flex flex-col divide-y divide-cocoa/10 rounded-[1.75rem] px-6">
                         {rest.map((a, i) => (
                             <Reveal
                                 as="article"
@@ -94,7 +94,7 @@ export default function EducationPreview() {
                                 delay={i * 90}
                                 className="group flex cursor-pointer items-start gap-5 py-6"
                             >
-                                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl ring-1 ring-cocoa/10">
+                                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl shadow-card ring-2 ring-porcelain">
                                     <img
                                         src={a.image}
                                         alt={a.title}

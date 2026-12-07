@@ -1,64 +1,69 @@
 /**
  * Datos de marca y contacto — Dra. Isabel Piérola.
  *
- * Fuente única de verdad para el frontend público. Cuando exista backend,
- * estos valores pueden venir de /api/site-settings sin cambiar los componentes.
- *
- * NOTA: reemplazar `whatsapp.number` y direcciones por los datos reales de la
- * clínica antes de publicar. El número va en formato internacional sin signos.
+ * Fuente única de verdad para el frontend público. Datos reales entregados por
+ * la Dra. (12/2026). Teléfonos en formato internacional sin signos.
  */
 
 export const site = {
     name: 'Dra. Isabel Piérola',
-    role: 'Medicina Estética Avanzada',
-    concept: 'Belleza natural con respaldo médico',
+    role: 'Medicina Estética y Antienvejecimiento',
+    concept: 'Potencio tu belleza con naturalidad y elegancia',
     subconcept:
-        'Tratamientos médico-estéticos personalizados para realzar tu armonía facial, mejorar la calidad de tu piel y acompañarte con resultados sutiles, seguros y naturales.',
+        'Tratamientos personalizados según las necesidades específicas de cada rostro, resaltando tu belleza natural sin caer en excesos.',
 
     whatsapp: {
-        // Placeholder — sustituir por el número real de la clínica.
-        number: '59170000000',
+        number: '59177911919',
         defaultMessage:
-            'Hola, me gustaría agendar una evaluación médica con la Dra. Isabel Piérola.',
+            'Hola, me gustaría agendar una evaluación con la Dra. Isabel Piérola.',
     },
 
     social: {
         instagram: 'https://www.instagram.com/draisabelpierola',
-        website: 'https://draisabelpierola.com',
+        facebook: 'https://www.facebook.com/share/18D4bBqz9g/',
+        tiktok: 'https://www.tiktok.com/@dra.isabelpierola',
     },
 
     locations: [
         {
             id: 'bolivia',
+            sede: 'cochabamba', // clave de config/agenda.php
             country: 'Bolivia',
-            city: 'Santa Cruz de la Sierra',
-            address: 'Consulta médica — dirección a confirmar',
-            hours: 'Lun a Vie · 09:00 – 19:00 · Sáb 09:00 – 13:00',
+            city: 'Cochabamba',
+            address: 'Av. Papa Paulo 1151, Torre Isos, oficina 5F',
+            hours: 'Lun a Vie · 15:00 – 20:00 · Sáb 10:00 – 16:00 · previo agendamiento',
+            whatsapp: '59177911919',
+            phoneLabel: '+591 779 11919',
+            mapUrl: 'https://www.google.com/maps/search/?api=1&query=Torre+Isos+Av.+Papa+Paulo+1151+Cochabamba',
             active: true,
         },
         {
             id: 'chile',
+            sede: 'iquique',
             country: 'Chile',
-            city: 'Santiago',
-            address: 'Atención bajo agenda',
-            hours: 'Agenda coordinada por WhatsApp',
+            city: 'Iquique',
+            address: 'Simón Bolívar 354, oficina 712',
+            hours: 'Siempre previo agendamiento por WhatsApp',
+            whatsapp: '56945869627',
+            phoneLabel: '+56 9 4586 9627',
+            mapUrl: 'https://www.google.com/maps/place/Dra+Isabel+Pi%C3%A9rola/@-20.2120609,-70.151625,17z/data=!4m6!3m5!1s0x91521100507ce321:0xcfc03acd8d42192!8m2!3d-20.2120609!4d-70.151625!16s%2Fg%2F11ln2k660l',
             active: true,
         },
     ],
 
     /** Indicadores de confianza (no son promesas de resultado). */
     stats: [
-        { value: '12+', label: 'años en medicina estética' },
-        { value: '100%', label: 'planes con evaluación previa' },
-        { value: '2', label: 'sedes · Bolivia y Chile' },
-        { value: '4.9', label: 'valoración de pacientes' },
+        { value: '6', label: 'años en medicina estética inyectable', icon: 'award' },
+        { value: '5,0', label: 'valoración en Google (9 reseñas)', icon: 'star' },
+        { value: '2', label: 'sedes: Cochabamba e Iquique', icon: 'route' },
+        { value: '100%', label: 'planes personalizados', icon: 'shieldcheck' },
     ],
 };
 
 /** Construye un enlace wa.me con mensaje opcional. */
-export function whatsappLink(message) {
+export function whatsappLink(message, number = site.whatsapp.number) {
     const text = encodeURIComponent(message || site.whatsapp.defaultMessage);
-    return `https://wa.me/${site.whatsapp.number}?text=${text}`;
+    return `https://wa.me/${number}?text=${text}`;
 }
 
 /** Navegación pública. Anclas dentro del home + rutas de autenticación. */

@@ -16,8 +16,16 @@ Route::get('/', function () {
         'canRegister'    => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion'     => PHP_VERSION,
+        'precios'        => \App\Models\Tratamiento::paraWeb(),
     ]);
 });
+
+// Solicitud pública de cita (evaluación o tratamiento, Cochabamba o Iquique).
+Route::get('/agendar', [\App\Http\Controllers\ReservaController::class, 'create'])->name('agendar');
+Route::get('/agendar/cupos', [\App\Http\Controllers\ReservaController::class, 'cupos'])
+    ->middleware('throttle:60,1')->name('agendar.cupos');
+Route::post('/agendar', [\App\Http\Controllers\ReservaController::class, 'store'])
+    ->middleware('throttle:6,1')->name('agendar.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -36,15 +44,28 @@ Route::middleware(['auth'])->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn () => Inertia::render('Admin/Dashboard'))->name('dashboard');
+    Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
+    Route::get('buscar', \App\Http\Controllers\Admin\BuscarController::class)->middleware('throttle:120,1')->name('buscar');
 
     // Recursos del admin
     Route::resource('tratamientos', \App\Http\Controllers\Admin\TratamientoController::class);
     Route::resource('pacientes', \App\Http\Controllers\Admin\PacienteController::class);
-    Route::resource('cotizaciones', \App\Http\Controllers\Admin\CotizacionController::class);
-    Route::resource('sesiones', \App\Http\Controllers\Admin\SesionController::class);
+    Route::resource('cotizaciones', \App\Http\Controllers\Admin\CotizacionController::class)->only(['index', 'create', 'store', 'destroy'])->parameters(['cotizaciones' => 'cotizacion']);
+    Route::get('cotizaciones/{cotizacion}/pdf', [\App\Http\Controllers\Admin\CotizacionController::class, 'pdf'])->name('cotizaciones.pdf');
+    Route::resource('sesiones', \App\Http\Controllers\Admin\SesionController::class)->only(['index', 'create', 'store', 'destroy'])->parameters(['sesiones' => 'sesion']);
     Route::resource('citas', \App\Http\Controllers\Admin\CitaController::class);
     Route::get('citas-calendario', [\App\Http\Controllers\Admin\CitaController::class, 'calendario'])->name('citas.calendario');
+
+    // Agenda: horarios semanales, viajes (temporadas) y bloqueos
+    Route::controller(\App\Http\Controllers\Admin\AgendaController::class)->prefix('agenda')->name('agenda.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('horarios', 'storeHorario')->name('horarios.store');
+        Route::delete('horarios/{horario}', 'destroyHorario')->name('horarios.destroy');
+        Route::post('temporadas', 'storeTemporada')->name('temporadas.store');
+        Route::delete('temporadas/{temporada}', 'destroyTemporada')->name('temporadas.destroy');
+        Route::post('bloqueos', 'storeBloqueo')->name('bloqueos.store');
+        Route::delete('bloqueos/{bloqueo}', 'destroyBloqueo')->name('bloqueos.destroy');
+    });
 });
 
 /*
@@ -53,8 +74,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:cliente'])->prefix('cliente')->name('cliente.')->group(function () {
-    Route::get('/', fn () => Inertia::render('Cliente/Dashboard'))->name('dashboard');
+    Route::get('/', [\App\Http\Controllers\ClienteController::class, 'index'])->name('dashboard');
+    Route::get('cotizaciones/{cotizacion}/pdf', [\App\Http\Controllers\ClienteController::class, 'pdf'])->name('cotizaciones.pdf');
 });
+
+// Destino genérico de Breeze (verificar correo, confirmar contraseña): cada rol a su panel.
+Route::get('/dashboard', fn () => redirect()->route(auth()->user()->isAdmin() ? 'admin.dashboard' : 'cliente.dashboard'))
+    ->middleware('auth')->name('dashboard');
 
 /*
 |--------------------------------------------------------------------------

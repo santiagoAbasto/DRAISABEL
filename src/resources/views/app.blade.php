@@ -11,7 +11,7 @@
 
         <!-- Fuentes de marca: serif editorial (Cormorant) + sans de interfaz (Inter) -->
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-        <link href="https://fonts.bunny.net/css?family=cormorant-garamond:400,500,600,600i,700|inter:400,500,600,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=cormorant-garamond:400,500,600,600i,700|instrument-sans:400,500,600,700&display=swap" rel="stylesheet" />
 
         <!-- El reveal solo se activa cuando hay JS (evita contenido invisible sin JS) -->
         <script>document.documentElement.classList.add('js-reveal');</script>

@@ -26,7 +26,7 @@ export default function SectionHeader({
             } ${className}`}
         >
             {kicker && (
-                <span className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-label text-cocoa">
+                <span className="inline-flex items-center gap-2.5 text-sm font-medium text-cocoa">
                     <span className="h-px w-7 bg-gold" aria-hidden="true" />
                     {kicker}
                 </span>

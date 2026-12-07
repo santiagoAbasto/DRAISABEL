@@ -19,7 +19,7 @@ export default function AuthLayout({ title, subtitle, children }) {
         <div className="grid min-h-screen bg-ivory lg:grid-cols-2">
             <AuthVisualPanel />
 
-            <div className="relative flex flex-col">
+            <div className="paper-grain relative flex flex-col">
                 {/* barra superior: logo (móvil) + volver */}
                 <div className="flex items-center justify-between px-6 py-5 sm:px-10">
                     <Link href="/" aria-label="Inicio" className="lg:invisible">
@@ -36,7 +36,7 @@ export default function AuthLayout({ title, subtitle, children }) {
 
                 {/* formulario */}
                 <div className="flex flex-1 items-center justify-center px-6 py-8 sm:px-10">
-                    <Reveal className="w-full max-w-md">
+                    <Reveal className="porcelain w-full max-w-md rounded-[2rem] p-7 sm:p-10">
                         <h1 className="font-display text-4xl font-medium leading-tight text-espresso">
                             {title}
                         </h1>

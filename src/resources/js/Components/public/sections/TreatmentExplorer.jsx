@@ -1,15 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import SectionHeader from '@/Components/public/SectionHeader';
 import Button from '@/Components/public/Button';
 import Icon from '@/Components/public/Icon';
+import Medallion from '@/Components/public/Medallion';
 import Reveal from '@/Components/public/Reveal';
 import {
-    treatments,
+    useTreatments,
     treatmentCategories,
     getTreatmentsByCategory,
     categoryImages,
+    formatBs,
 } from '@/data/treatments';
-import { whatsappLink } from '@/data/site';
 
 const accentDot = {
     nude: 'bg-nude',
@@ -20,22 +21,50 @@ const accentDot = {
 };
 
 /**
- * Selector inteligente de tratamientos — Hyperframe 2.
- * Filtros por categoría + lista seleccionable + panel de detalle animado.
+ * Explorador de tratamientos: filtros por categoría, lista y panel de detalle con precios.
+ * El mapa facial del hero elige el tratamiento (#t-<slug> o evento «treatment:pick»).
  */
 export default function TreatmentExplorer() {
+    const treatments = useTreatments();
     const [category, setCategory] = useState('all');
-    const [slug, setSlug] = useState(treatments[0].slug);
+    const [slug, setSlug] = useState(treatments[0]?.slug);
 
-    const list = useMemo(() => getTreatmentsByCategory(category), [category]);
+    const list = useMemo(() => getTreatmentsByCategory(treatments, category), [treatments, category]);
     const active = useMemo(
         () => treatments.find((t) => t.slug === slug) ?? list[0],
-        [slug, list],
+        [treatments, slug, list],
     );
+
+    // El mapa facial del hero elige un tratamiento: por hash al cargar o por evento al tocar.
+    useEffect(() => {
+        const pick = (target, scroll) => {
+            if (!treatments.some((t) => t.slug === target)) return;
+            setCategory('all');
+            setSlug(target);
+            if (!scroll) return;
+            const el = document.getElementById('tratamientos');
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({
+                top: el.getBoundingClientRect().top + window.scrollY - 80,
+                behavior: reduce ? 'auto' : 'smooth',
+            });
+        };
+        const fromHash = () => {
+            if (window.location.hash.startsWith('#t-')) pick(window.location.hash.slice(3), true);
+        };
+        const onPick = (e) => pick(e.detail, true);
+        fromHash();
+        window.addEventListener('hashchange', fromHash);
+        window.addEventListener('treatment:pick', onPick);
+        return () => {
+            window.removeEventListener('hashchange', fromHash);
+            window.removeEventListener('treatment:pick', onPick);
+        };
+    }, []);
 
     const onCategory = (id) => {
         setCategory(id);
-        const next = getTreatmentsByCategory(id);
+        const next = getTreatmentsByCategory(treatments, id);
         if (!next.some((t) => t.slug === slug) && next[0]) {
             setSlug(next[0].slug);
         }
@@ -58,7 +87,7 @@ export default function TreatmentExplorer() {
                 {/* Filtros por categoría */}
                 <Reveal delay={80}>
                     <div
-                        className="mt-10 flex flex-wrap gap-2"
+                        className="mt-10 inline-flex max-w-full flex-wrap gap-1 rounded-[1.6rem] bg-mist/70 p-1.5 shadow-well"
                         role="tablist"
                         aria-label="Categorías de tratamiento"
                     >
@@ -72,8 +101,8 @@ export default function TreatmentExplorer() {
                                     onClick={() => onCategory(cat.id)}
                                     className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ease-out-quart ${
                                         isActive
-                                            ? 'bg-espresso text-ivory shadow-card'
-                                            : 'bg-white/70 text-ink-soft ring-1 ring-cocoa/10 hover:text-espresso hover:ring-cocoa/25'
+                                            ? 'btn-primary'
+                                            : 'text-ink-soft hover:bg-white/70 hover:text-espresso'
                                     }`}
                                 >
                                     {cat.label}
@@ -98,26 +127,16 @@ export default function TreatmentExplorer() {
                                     onClick={() => setSlug(t.slug)}
                                     aria-pressed={isActive}
                                     className={`group flex min-w-[15rem] shrink-0 items-center gap-3 rounded-2xl px-4 py-4 text-left transition-all duration-300 ease-out-quart lg:min-w-0 ${
-                                        isActive
-                                            ? 'bg-porcelain shadow-card ring-1 ring-cocoa/10'
-                                            : 'bg-transparent hover:bg-white/60'
+                                        isActive ? 'porcelain' : 'border border-transparent hover:bg-white/60'
                                     }`}
                                 >
-                                    <span
-                                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-colors ${
-                                            isActive
-                                                ? 'bg-espresso text-ivory'
-                                                : 'bg-mist text-cocoa group-hover:bg-champagne/60'
-                                        }`}
-                                    >
-                                        <Icon name={t.icon} className="h-5 w-5" />
-                                    </span>
+                                    <Medallion icon={t.icon} dark={isActive} />
                                     <span className="min-w-0">
                                         <span className="block truncate font-medium text-espresso">
                                             {t.title}
                                         </span>
-                                        <span className="block truncate text-xs text-ink-muted">
-                                            {t.duration}
+                                        <span className="block truncate text-sm text-ink-muted">
+                                            Desde {formatBs(t.from)}
                                         </span>
                                     </span>
                                 </button>
@@ -129,7 +148,7 @@ export default function TreatmentExplorer() {
                     {active && (
                         <div
                             key={active.slug}
-                            className="animate-swap-in relative overflow-hidden rounded-[1.75rem] bg-porcelain shadow-soft ring-1 ring-cocoa/10 lg:sticky lg:top-24"
+                            className="porcelain animate-swap-in relative overflow-hidden rounded-[1.75rem] lg:sticky lg:top-24"
                         >
                             {/* Banner editorial por categoría */}
                             <div className="relative aspect-[16/7] overflow-hidden">
@@ -140,7 +159,7 @@ export default function TreatmentExplorer() {
                                     className="h-full w-full object-cover"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-porcelain via-porcelain/20 to-transparent" />
-                                <span className="absolute left-6 top-5 inline-flex items-center gap-2 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold uppercase tracking-label text-cocoa backdrop-blur">
+                                <span className="glass absolute left-6 top-5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium text-cocoa shadow-card">
                                     <span
                                         className={`h-2 w-2 rounded-full ${accentDot[active.accent]}`}
                                     />
@@ -153,9 +172,17 @@ export default function TreatmentExplorer() {
                             </div>
 
                             <div className="relative p-7 sm:p-9">
-                                <h3 className="font-display text-3xl font-medium text-espresso sm:text-4xl">
-                                    {active.title}
-                                </h3>
+                                <div className="flex items-center gap-4">
+                                    <Medallion icon={active.icon} size="lg" />
+                                    <div>
+                                        <h3 className="font-display text-3xl font-medium leading-tight text-espresso sm:text-4xl">
+                                            {active.title}
+                                        </h3>
+                                        <p className="mt-1 text-sm text-ink-muted">
+                                            Desde {formatBs(active.from)}
+                                        </p>
+                                    </div>
+                                </div>
                                 <p className="mt-4 max-w-prose leading-relaxed text-ink-soft">
                                     {active.description}
                                 </p>
@@ -201,19 +228,43 @@ export default function TreatmentExplorer() {
                                     </div>
                                 </div>
 
-                                <div className="mt-8 flex flex-col gap-4 border-t border-cocoa/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                                    <p className="flex items-center gap-2 text-sm text-ink-muted">
-                                        <Icon name="clock" className="h-4 w-4" />
-                                        {active.duration}
+                                <div className="mt-8 rounded-2xl bg-ivory/70 px-5 py-4 shadow-well">
+                                    <h4 className="text-sm font-semibold text-espresso">
+                                        Precios
+                                    </h4>
+                                    <ul className="mt-2 divide-y divide-cocoa/10">
+                                        {active.prices.map((p) => (
+                                            <li
+                                                key={p.nombre}
+                                                className="flex items-baseline justify-between gap-4 py-2.5 text-sm"
+                                            >
+                                                <span className="text-ink-soft">
+                                                    {p.nombre}
+                                                    {p.sesiones && (
+                                                        <span className="text-ink-muted">
+                                                            {' '}
+                                                            · {p.sesiones}{' '}
+                                                            {p.sesiones === 1 ? 'sesión' : 'sesiones'}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                <span className="shrink-0 font-medium tabular-nums text-espresso">
+                                                    {formatBs(p.precio)}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                    <p className="text-xs text-ink-muted">
+                                        Precios en bolivianos. Siempre previo agendamiento y evaluación médica.
                                     </p>
                                     <Button
-                                        href={whatsappLink(
-                                            `Hola, me interesa el tratamiento "${active.title}". Me gustaría agendar una evaluación.`,
-                                        )}
-                                        external
+                                        href={route('agendar', { tratamiento: active.slug })}
                                         iconRight="arrow-right"
                                     >
-                                        Quiero evaluación
+                                        Agendar este tratamiento
                                     </Button>
                                 </div>
                             </div>

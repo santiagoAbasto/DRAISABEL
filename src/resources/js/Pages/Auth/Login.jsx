@@ -16,14 +16,15 @@ export default function Login({ status, canResetPassword }) {
         post(route('login'), { onFinish: () => reset('password') });
     };
 
-    // Acceso demo: rellena las credenciales del admin de prueba (seed).
-    const fillDemo = () => {
-        setData({
-            email: 'draisabelpierola@admin.com',
-            password: 'CARLU2025',
-            remember: true,
-        });
-    };
+    // Acceso demo solo en desarrollo: el build de producción elimina esta rama y las credenciales.
+    const fillDemo = import.meta.env.DEV
+        ? () =>
+              setData({
+                  email: 'draisabelpierola@admin.com',
+                  password: 'CARLU2025',
+                  remember: true,
+              })
+        : null;
 
     return (
         <AuthLayout
@@ -96,14 +97,16 @@ export default function Login({ status, canResetPassword }) {
                 </Button>
             </form>
 
-            <button
-                type="button"
-                onClick={fillDemo}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-cocoa/25 px-4 py-2.5 text-sm text-ink-muted transition-colors hover:border-cocoa/40 hover:text-cocoa"
-            >
-                <Icon name="spark" className="h-4 w-4 text-gold" />
-                Usar acceso demo
-            </button>
+            {fillDemo && (
+                <button
+                    type="button"
+                    onClick={fillDemo}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-cocoa/25 px-4 py-2.5 text-sm text-ink-muted transition-colors hover:border-cocoa/40 hover:text-cocoa"
+                >
+                    <Icon name="sparkduo" className="h-4 w-4 text-gold" />
+                    Usar acceso demo (solo desarrollo)
+                </button>
+            )}
 
             <p className="mt-6 text-center text-sm text-ink-soft">
                 ¿Aún no tienes cuenta?{' '}

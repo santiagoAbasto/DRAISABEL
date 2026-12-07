@@ -28,7 +28,8 @@ export default function FloatingWhatsApp() {
 
     // Aparición automática una vez (para móvil / llamar la atención).
     useEffect(() => {
-        if (reduce) return undefined;
+        // En la agenda no se abre sola: taparía el formulario.
+        if (reduce || window.location.pathname.startsWith('/agendar')) return undefined;
         const open = setTimeout(() => setAutoOpen(true), 4500);
         const hide = setTimeout(() => setAutoOpen(false), 12000);
         return () => {
